@@ -74,6 +74,10 @@ nav a:hover { color: var(--ink); }
 .steps li { counter-increment: s; }
 .steps li::before { content: counter(s); display: block; font-size: 40px; line-height: 1; font-weight: 300; font-variant-numeric: tabular-nums; padding-bottom: 20px; }
 .steps p { color: var(--quiet); margin-top: 8px; max-width: 25em; }
+.finish { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 48px; margin-top: 56px; padding-top: 32px; border-top: 1px solid var(--line); }
+.finish h3 { max-width: 12em; }
+.finish h4 { margin: 0; font-size: 18px; line-height: 1.4; font-weight: 500; }
+.finish p { color: var(--quiet); margin-top: 4px; max-width: 25em; }
 
 .tint { background: var(--tint); margin-top: var(--section); }
 .retry { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 48px; align-items: center; padding-block: 96px; }
@@ -127,12 +131,15 @@ td:last-child { width: 28%; color: var(--quiet); padding-right: 0; }
   .retry { padding-block: 72px; }
   .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px 32px; }
   .products { gap: 40px 48px; padding-top: 56px; }
+  .finish { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .finish h3 { grid-column: 1 / -1; max-width: none; }
   .close { padding-bottom: 80px; }
   .foot { flex-direction: column; }
 }
 @media (max-width: 600px) {
   .film.lead .film-text, .steps, .products { grid-template-columns: minmax(0, 1fr); }
   .film.lead .film-text { gap: 12px; }
+  .finish { grid-template-columns: minmax(0, 1fr); margin-top: 24px; }
   .steps { gap: 0; padding-top: 32px; }
   .steps li { display: grid; grid-template-columns: 48px minmax(0, 1fr); padding-block: 20px; }
   .steps li::before { grid-row: span 2; font-size: 28px; padding: 0; }
