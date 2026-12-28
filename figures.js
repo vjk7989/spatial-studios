@@ -311,7 +311,7 @@
   // ---- 7. the scroll story: one machine that opens and changes shape, stage by stage ----
   // x goes away from us, y to the right, z up. `s` runs from 0 (script) to 7 (finished film) and follows the scroll.
   if (document.getElementById('story')) {
-    const root = document.getElementById('story'), stage = document.getElementById('machine'), V = new View(stage.querySelector('canvas'), 720, 640), steps = [...root.querySelectorAll('.step')], dots = [...root.querySelectorAll('.rail a')], pic = picture('media/t-fight.jpg');
+    const root = document.getElementById('story'), stage = document.getElementById('machine'), V = new View(stage.querySelector('canvas'), 720, 640), steps = [...root.querySelectorAll('.step')], dots = [...root.querySelectorAll('.rail a')], notes = [...root.querySelectorAll('.slip')], pic = picture('media/t-fight.jpg');
     const ease = q => q * q * (3 - 2 * q), am = (s, a, b) => ease(clamp((s - a) / (b - a), 0, 1)), L = { w: .8 }, H = 64;
     let s = 0, goal = 0, t = 0, turn = 0, turnTo = 0, on = -1;
     const quadX = (x, y, z, b, c) => [[x, y, z], [x, y + b, z], [x, y + b, z + c], [x, y, z + c]], front = (x, y, z, b, c, f, o) => V.face(quadX(x, y, z, b, c), f, o);
@@ -407,7 +407,7 @@
 
     // where the scroll is: each step has its own rest, the change happens between two steps
     const small = () => matchMedia('(max-width: 960px)').matches;
-    const read = () => { const line = innerHeight * (small() ? .74 : .5), m = steps.map(e => { const r = e.getBoundingClientRect(); return r.top + r.height / 2; }); let v = 0; if (line >= m[7]) v = 7; else if (line > m[0]) { const i = m.findIndex((q, k) => line >= q && line < m[k + 1]); v = i + clamp(((line - m[i]) / (m[i + 1] - m[i]) - .22) / .56, 0, 1); } goal = still.matches ? Math.round(v) : v; const n = Math.round(v); if (n !== on) { on = n; steps.forEach((e, i) => e.classList.toggle('now', i === n)); dots.forEach((e, i) => { e.classList.toggle('done', i <= n); i === n ? e.setAttribute('aria-current', 'step') : e.removeAttribute('aria-current'); }); } wake(); };
+    const read = () => { const line = innerHeight * (small() ? .74 : .5), m = steps.map(e => { const r = e.getBoundingClientRect(); return r.top + r.height / 2; }); let v = 0; if (line >= m[7]) v = 7; else if (line > m[0]) { const i = m.findIndex((q, k) => line >= q && line < m[k + 1]); v = i + clamp(((line - m[i]) / (m[i + 1] - m[i]) - .22) / .56, 0, 1); } goal = still.matches ? Math.round(v) : v; const n = Math.round(v); if (n !== on) { on = n; steps.forEach((e, i) => e.classList.toggle('now', i === n)); notes.forEach(e => { const d = e.dataset.s - n; e.classList.toggle('now', !d); e.classList.toggle('gone', d < 0); }); dots.forEach((e, i) => { e.classList.toggle('done', i <= n); i === n ? e.setAttribute('aria-current', 'step') : e.removeAttribute('aria-current'); }); } wake(); };
     let first = true;
     const wake = live(stage, dt => { t += dt; const d = goal - s; s = still.matches || first ? goal : s + d * Math.min(1, dt * 9); first = false; if (Math.abs(goal - s) < .001) s = goal; turn += (turnTo - turn) * Math.min(1, dt * 6); draw(); return !still.matches || s !== goal; });
     addEventListener('scroll', read, { passive: true }); addEventListener('resize', read); pic.onload = () => wake(); read();

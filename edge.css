@@ -1,0 +1,9 @@
+/* A soft orange light on the inner edge of the card under the pointer or in keyboard focus. One element, moved by edge.js */
+.edge-light { position: absolute; inset: 0; z-index: 6; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .25s; margin: 0; }
+.edge-light.on { opacity: 1; }
+.edge-light::before, .edge-light::after { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 2px; background: radial-gradient(340px circle at var(--mx, 50%) var(--my, 0px), #f25c05, rgb(242 92 5 / 0) 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+.edge-light::after { padding: 12px; opacity: .3; }
+/* on the orange tile the light is ink */
+#make .l .edge-light::before, #make .l .edge-light::after { background: radial-gradient(340px circle at var(--mx, 50%) var(--my, 0px), var(--ink), transparent 100%); }
+@media (prefers-reduced-motion: reduce) { .edge-light { display: none; } }

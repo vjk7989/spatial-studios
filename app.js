@@ -11,7 +11,7 @@ const ver = new URL(document.currentScript.src).search;
     const seen = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); seen.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
     const below = el => el.getBoundingClientRect().top > innerHeight;
     $$('main h2').forEach(h => { if (!below(h)) return; const words = h.textContent.trim().split(/\s+/); h.textContent = ''; words.forEach((w, i) => { const o = document.createElement('span'), n = document.createElement('span'); o.className = 'w'; n.textContent = w; n.style.transitionDelay = i * 45 + 'ms'; o.append(n); h.append(o, i < words.length - 1 ? ' ' : ''); }); h.classList.add('rise'); seen.observe(h); });
-    $$('.bento').forEach(b => [...b.children].forEach((t, i) => { if (below(t)) { t.classList.add('wait'); t.style.setProperty('--d', (i % 3) * 60 + 'ms'); seen.observe(t); } }));
+    $$('.bento, .pass-names, .film-text, .retry, .asks > div, tbody, .head').forEach(b => [...b.children].forEach((t, i) => { if (t.tagName !== 'H2' && below(t)) { t.classList.add('wait'); t.style.setProperty('--d', (i % 3) * 60 + 'ms'); seen.observe(t); } })); $$('.passes, .screen').forEach(t => { if (below(t)) { t.classList.add('wait'); t.style.setProperty('--d', '0ms'); seen.observe(t); } });
     addEventListener('beforeprint', () => $$('.wait,.rise').forEach(e => e.classList.add('in')));
   }
 
