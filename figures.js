@@ -1,4 +1,4 @@
-// Three line figures, drawn on canvas from real 3D parts. No library.
+// Six line figures, drawn on canvas from real 3D parts. No library.
 // World: x and y on the floor, z up. The view turns by `turn` (degrees) and looks down by `tilt`.
 (() => {
   const css = getComputedStyle(document.documentElement);
@@ -273,6 +273,105 @@
     buttons.forEach((b, i) => { b.onclick = () => { pick = i; mark(); }; b.onpointerenter = () => { hover = i; wake(); }; b.onpointerleave = () => { hover = -1; wake(); }; });
     pointer(stage, (x, y) => { gap.t = clamp(1.05 - y, .05, 1); wake(); }, () => { gap.t = .75; wake(); });
     mark();
+  }
+
+  // ---- 4. a short sample in, a whole script out ----
+  {
+    const stage = document.getElementById('voice-stage'), V = new View(stage.querySelector('canvas'), 680, 400);
+    const at = spring(150), lift = spring(0);
+    // one bar per second: 8 for the sample, the rest for the new speech
+    const bars = Array.from({ length: 30 }, (_, i) => [(i < 8 ? -78 : -58) + i * 13, 16 + 44 * Math.abs(Math.sin(i * 1.7) * Math.cos(i * .61 + .4)) + 14 * Math.abs(Math.sin(i * 2.9))]);
+    const draw = () => {
+      V.look(-30, 24); V.k = 1.08; V.ox = 232; V.oy = 262; V.start();
+      V.box([-92, -34, -10], [434, 68, 10]);
+      for (let i = bars.length - 1; i >= 0; i--) { const [x, h] = bars[i], d = (x - at.x) / 46; V.box([x, -20, 0], [8, 40, h * (1 + .75 * lift.x * Math.exp(-d * d))], { lit: i < 8 }); }
+      // studio microphone
+      const m = -150, y = 0;
+      V.tube(2, [m, y], 34, -10, -2, { rings: [.8] });
+      V.rod([m, y, 0], [m, y, 66], 5);
+      V.tube(2, [m, y], 9, 58, 66);
+      V.tube(2, [m, y], 21, 66, 104);
+      V.tube(2, [m, y], 21, 104, 158, { rings: [.72] });
+      for (let z = 110; z < 156; z += 6) V.line(V.ring(2, [m, y], 21, z, 60).filter(q => (q[0] - m) * V.v[0] + (q[1] - y) * V.v[1] > -1).sort((a, b) => V.p(a)[0] - V.p(b)[0]), { w: .8 });
+      V.tube(1, [m + 4, 84], 4, 17, 22, { lit: true });
+      for (const z of [74, 94]) V.line([[m - 9, 19, z], [m + 9, 19, z]], { w: .8 });
+    };
+    const wake = live(stage, dt => { const a = step(at, dt), b = step(lift, dt); draw(); return a || b; });
+    pointer(stage, x => { at.t = mix(-90, 330, x); lift.t = 1; wake(); }, () => { lift.t = 0; wake(); });
+  }
+
+  // ---- 5. the mouth follows the new track ----
+  {
+    const stage = document.getElementById('dub-stage'), V = new View(stage.querySelector('canvas'), 560, 400), head = spring(.42);
+    const say = (i, s) => Math.abs(Math.sin(i * .9 * s + s) * Math.cos(i * .37 + s * 2)) * (i % 7 === 6 ? .15 : 1);
+    const N = 26, X0 = -84, DX = 7.6;
+    const word = (text, x, y, z, c) => { const g = V.g, o = V.p([x, y, z]), a = V.p([x + 1, y, z]), b = V.p([x, y, z - 1]); g.save(); g.transform(a[0] - o[0], a[1] - o[1], b[0] - o[0], b[1] - o[1], o[0], o[1]); g.font = `500 15px ${tok('--face')}`; g.textAlign = 'center'; g.fillStyle = c; g.fillText(text, 0, 5); g.restore(); };
+    const draw = () => {
+      V.look(-27, 22); V.k = 1.12; V.ox = 262; V.oy = 268; V.start();
+      const f = head.x * (N - 1), i0 = Math.floor(f), amp = mix(say(i0, 1.3), say(Math.min(i0 + 1, N - 1), 1.3), f - i0);
+      V.box([-190, -60, -8], [330, 190, 8]);
+      // screen on its foot
+      V.box([-60, -44, 0], [90, 36, 5]); V.box([-26, -32, 5], [22, 8, 26]);
+      V.box([-120, -30, 30], [210, 8, 150]);
+      const Y = -22, cx = -15, cz = 112, oval = (x, z, a, b, n = 40) => Array.from({ length: n }, (_, k) => { const t = k / n * 2 * Math.PI; return [x + Math.cos(t) * a, Y, z + Math.sin(t) * b]; });
+      V.face([[-114, Y, 36], [84, Y, 36], [84, Y, 174], [-114, Y, 174]], grey(246), { w: .8 });
+      const sh = Array.from({ length: 21 }, (_, k) => { const t = Math.PI * k / 20; return [cx + Math.cos(t) * 62, Y, 36 + Math.sin(t) * 34]; });
+      V.face(sh, PAPER); V.face([[cx - 13, Y, 62], [cx + 13, Y, 62], [cx + 13, Y, 84], [cx - 13, Y, 84]], PAPER);
+      V.face(oval(cx, cz, 36, 45), PAPER);
+      V.face([...Array.from({ length: 19 }, (_, k) => { const t = Math.PI * k / 18; return [cx + Math.cos(t) * 38, Y, cz + 10 + Math.sin(t) * 41]; }), [cx - 30, Y, cz + 22], [cx + 8, Y, cz + 30], [cx + 31, Y, cz + 20]], grey(70));
+      for (const s of [-14, 14]) { V.face(oval(cx + s, cz + 5, 3, 4, 16), INK); V.line([[cx + s - 6, Y, cz + 14], [cx + s + 6, Y, cz + 14.5]], { w: 1.2 }); }
+      V.line([[cx, Y, cz + 3], [cx + 4, Y, cz - 7], [cx - 1, Y, cz - 8]]);
+      V.face(oval(cx, cz - 22, mix(13, 9, amp), 1.5 + amp * 10), amp > .12 ? ACCENT : INK);
+      // the two tracks: first language behind, new language in front
+      [[16, .8, 'Hello', false], [84, 1.3, 'Hola', true]].forEach(([y, s, t, lit]) => {
+        V.box([X0 - 6, y - 12, 0], [N * DX + 12, 24, 4]);
+        for (let i = N - 1; i >= 0; i--) V.box([X0 + i * DX, y - 7, 4], [4, 14, 3 + say(i, s) * 24], { lit: lit && i <= f });
+        V.box([X0 - 82, y - 4, 0], [66, 8, 30]); word(t, X0 - 49, y + 4, 15, INK);
+      });
+      const px = X0 + f * DX + 2; V.face([[px, 0, 4], [px, 100, 4], [px, 100, 42], [px, 0, 42]], null, { c: ACCENT, w: 1.4 });
+    };
+    const wake = live(stage, dt => { const a = step(head, dt); draw(); return a; });
+    pointer(stage, x => { head.t = clamp((x - .2) / .6, 0, 1); wake(); }, () => { head.t = .42; wake(); });
+  }
+
+  // ---- 6. one person moves, the character moves the same way ----
+  {
+    const stage = document.getElementById('mocap-stage'), V = new View(stage.querySelector('canvas'), 560, 400), pose = spring(.72);
+    const rad = d => d * Math.PI / 180, go = ([x, z], d, l) => [x + Math.cos(rad(d)) * l, z + Math.sin(rad(d)) * l];
+    const joints = p => {
+      const hip = [0, 86], neck = [mix(0, -5, p), 142], sl = [neck[0] - 19, 138], sr = [neck[0] + 19, 138], hl = [-10, 86], hr = [10, 86];
+      const el = go(sl, mix(258, 168, p), 30), hal = go(el, mix(262, 105, p), 28), er = go(sr, mix(-78, 28, p), 30), har = go(er, mix(-60, 74, p), 28);
+      const kl = go(hl, 262, 42), fl = go(kl, 268, 40), kr = go(hr, mix(-82, -18, p), 42), fr = go(kr, mix(-88, -52, p), 40);
+      return { hip, neck, head: [neck[0] * 1.4, 166], sl, sr, hl, hr, el, hal, er, har, kl, fl, kr, fr };
+    };
+    const limbs = [['hl', 'kl'], ['kl', 'fl'], ['hr', 'kr'], ['kr', 'fr'], ['sl', 'el'], ['el', 'hal'], ['sr', 'er'], ['er', 'har']];
+    const draw = () => {
+      V.look(-24, 17); V.k = 1.24; V.ox = 268; V.oy = 316; V.start();
+      const J = joints(pose.x), at = (o, k = 1) => ([x, z]) => [o + x * k, 0, z * k], P = at(-104), C = at(112, 1.06);
+      V.box([-196, -46, -8], [396, 150, 8]);
+      for (const o of [-104, 112]) V.face(V.ring(2, [o, 0], 34, 0), null, { w: .8, c: EDGE });
+      // the character, built from blocks
+      for (const [a, b] of limbs) V.rod(C(J[a]), C(J[b]), 15);
+      const T = C([J.neck[0] / 2, 80]); V.box([T[0] - 23, -13, T[2]], [46, 26, 66]);
+      V.face([[T[0] - 14, 13, T[2] + 34], [T[0] + 14, 13, T[2] + 34], [T[0] + 14, 13, T[2] + 54], [T[0] - 14, 13, T[2] + 54]], grey(232), { w: .8 });
+      const H = C([J.head[0], 150]); V.box([H[0] - 20, -17, H[2]], [40, 34, 34], {});
+      for (const s of [-9, 9]) V.face([[H[0] + s - 4, 17, H[2] + 14], [H[0] + s + 4, 17, H[2] + 14], [H[0] + s + 4, 17, H[2] + 23], [H[0] + s - 4, 17, H[2] + 23]], INK);
+      // the person
+      for (const [a, b] of limbs) V.rod(P(J[a]), P(J[b]), 9);
+      V.face([[-12, 82], [12, 82], [16, 104], [J.sr[0] + 4, 142], [J.sl[0] - 4, 142], [-16, 104]].map(P), grey(248));
+      V.rod(P(J.neck), P([J.head[0], 154]), 8);
+      const g = V.g, h = V.p(P(J.head)); g.beginPath(); g.arc(h[0], h[1], 15 * V.k, 0, 7); g.fillStyle = PAPER; g.fill(); g.strokeStyle = INK; g.lineWidth = V.lw; g.stroke();
+      // what the phone sees, and the points it follows
+      const eye = [0, 74, 76], box = [[-60, 4], [60, 4], [60, 190], [-60, 190]].map(P);
+      V.face(box, null, { c: ACCENT, w: 1.1 }); for (const q of box) V.line([eye, q], { c: ACCENT, w: 1.1 });
+      for (const k of ['sl', 'sr', 'el', 'er', 'hal', 'har', 'hl', 'hr', 'kl', 'kr', 'fl', 'fr']) { const q = V.p(P(J[k])); g.beginPath(); g.arc(q[0], q[1], 3.6, 0, 7); g.fillStyle = ACCENT; g.fill(); }
+      // phone on a small tripod
+      for (const [a, b] of [[-16, 62], [18, 66], [2, 98]]) V.rod([0, 78, 48], [a, b, 0], 3);
+      V.box([-14, 74, 48], [28, 5, 54], { dark: true }); V.box([-15, 72, 46], [30, 9, 6]);
+      V.face([[-11, 79, 55], [11, 79, 55], [11, 79, 99], [-11, 79, 99]], grey(240), { w: .8 });
+    };
+    const wake = live(stage, dt => { const a = step(pose, dt); draw(); return a; });
+    pointer(stage, x => { pose.t = x; wake(); }, () => { pose.t = .72; wake(); });
   }
 
   // only one film plays at a time
