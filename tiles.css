@@ -1,0 +1,116 @@
+/* Bento tiles for #make and #voice. Loaded after style.css. Ids keep these above the shared tile rules. */
+#make .bento { grid-template-rows: 230px 230px 330px 390px 320px 300px; grid-auto-rows: auto; gap: 16px; }
+#voice .bento { grid-template-rows: 520px 470px 540px; gap: 16px; }
+#make .tile, #voice .tile { justify-content: flex-end; min-height: 0; }
+#make .a { grid-area: 1 / 1 / 3 / 9; }   #make .f { grid-area: 1 / 9 / 4 / 13; }
+#make .b { grid-area: 3 / 1 / 4 / 6; }   #make .l { grid-area: 3 / 6 / 4 / 9; }
+#make .k { grid-area: 4 / 1 / 5 / 6; }   #make .c { grid-area: 4 / 6 / 5 / 13; }
+#make .g { grid-area: 5 / 1 / 6 / 4; }   #make .h { grid-area: 5 / 4 / 6 / 9; }   #make .d { grid-area: 5 / 9 / 6 / 13; }
+#make .e { grid-area: 6 / 1 / 7 / 8; }   #make .m { grid-area: 6 / 8 / 7 / 13; }
+#voice .a { grid-area: 1 / 1 / 2 / 8; }  #voice .b { grid-area: 1 / 8 / 2 / 13; }
+#voice .c { grid-area: 2 / 1 / 3 / 6; }  #voice .d { grid-area: 2 / 6 / 3 / 13; }
+#voice .e { grid-area: 3 / 1 / 4 / 9; }  #voice .f { grid-area: 3 / 9 / 4 / 13; }
+
+/* surfaces: grey, white with a hairline, ink, one orange */
+#make article.tile, #voice article.tile { background: var(--tint); }
+#make .h, #voice .d { background: var(--paper); box-shadow: inset 0 0 0 1px var(--line); }
+#make article.h, #voice article.d { background: var(--paper); }
+#make article.l { background: var(--accent); }
+#make .l h3 .i, #make .l .cap p { color: var(--ink); }
+#make .tile:focus-visible, #voice .tile:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: var(--R); }
+#make .l:focus-visible { outline-color: var(--ink); }
+
+/* captions and drawings */
+#make .tile h3, #voice .tile h3, #make .clip strong, #voice .clip strong { font-size: 21px; }
+#make .a strong { font-size: 40px; letter-spacing: -.022em; font-stretch: 108%; line-height: 1.1; }
+#make .f strong, #make .c strong, #make .e strong, #voice .a h3, #voice .e h3 { font-size: 28px; }
+#make article .cap { padding: 8px 22px 20px; }
+#voice article .cap { padding: 10px 24px 22px; }
+#make article > .stage, #voice article > .stage { flex: 1 1 0; display: block; position: relative; min-height: 0; margin: 12px 12px 0; padding: 0; }
+#make article canvas, #voice article > .stage canvas { position: absolute; inset: 0; margin: auto; height: auto; width: auto; max-width: 100%; max-height: 100%; }
+#make article canvas { width: 100%; height: 100%; object-fit: contain; }
+#voice article > .stage canvas { width: 100%; height: 100%; object-fit: contain; }
+#ugc-stage canvas, #face-stage canvas, #motion-stage canvas { aspect-ratio: 460 / 300; }
+
+/* clips: the scrim lives on the caption, so words stay dark-backed wherever they sit */
+#make .clip::after, #voice .clip::after { content: none; }
+#make .clip img, #make .clip video, #voice .clip img, #voice .clip video { transition: opacity .3s; }
+#make .clip:hover img, #make .clip:hover video, #voice .clip:hover img, #voice .clip:hover video { transform: none; }
+#make .clip .cap, #voice .clip .cap { position: relative; z-index: 2; padding: 64px 24px 22px; background: linear-gradient(rgb(20 16 13 / 0), rgb(20 16 13 / .8) 56px, rgb(20 16 13 / .92)); }
+#make .clip small, #voice .clip small { color: #ddd8d3; }
+
+/* the film: the caption is solid ink where the lower bar sits, so no edge shows through */
+#make .a .cap { background: linear-gradient(rgb(26 22 19 / 0), rgb(26 22 19 / .8) 56px, var(--ink) calc(100% - 60px)); }
+/* product ad: words on top, so the can stays in sight */
+#make .b { justify-content: flex-start; }
+#make .b .cap { padding: 22px 24px 56px; background: linear-gradient(rgb(20 16 13 / .92), rgb(20 16 13 / .8) calc(100% - 48px), rgb(20 16 13 / 0)); }
+#make .b .go { top: auto; bottom: 16px; }
+.js #make .b .cap > * { transform: none !important; }
+#make .c img, #make .c video { object-position: 38% 50%; }
+
+/* play button: turns into the word Watch */
+#make .go, #voice .go { z-index: 3; background: var(--paper); color: var(--ink); transition: none; }
+#make .clip:hover .go, #make .clip:focus-visible .go, #voice .clip:hover .go, #voice .clip:focus-visible .go { background: var(--paper); }
+.go b { position: absolute; right: 0; top: 0; height: 44px; width: 96px; display: grid; place-items: center; border-radius: 22px; background: var(--accent); color: var(--ink); font: 600 16px/1 var(--face); opacity: 0; transform: scale(.5); transform-origin: calc(100% - 22px) 50%; transition: opacity .2s, transform .3s var(--out); pointer-events: none; }
+.clip:hover .go b, .clip:focus-visible .go b, .clip.mid .go b { opacity: 1; transform: none; }
+
+/* the film: letterbox bars that open */
+.bars::before, .bars::after { content: ""; position: absolute; left: 0; right: 0; height: 12%; background: var(--ink); z-index: 1; transition: transform .6s var(--out); }
+.bars::before { top: 0; transform-origin: top; } .bars::after { bottom: 0; transform-origin: bottom; }
+.clip:hover .bars::before, .clip:hover .bars::after, .clip:focus-visible .bars::before, .clip:focus-visible .bars::after, .clip.mid .bars::before, .clip.mid .bars::after { transform: scaleY(0); }
+
+/* reels: the clip plays inside a drawn phone */
+#make .f .hold { flex: 1; position: relative; min-height: 0; margin-top: 76px; perspective: 900px; }
+.phone { position: absolute; inset: 0; margin: auto; height: 100%; aspect-ratio: 9 / 16; max-width: calc(100% - 40px); padding: 8px; border: 2px solid #a59d95; border-radius: 40px; }
+.phone::before { content: ""; position: absolute; z-index: 1; top: 18px; left: 50%; width: 64px; height: 18px; margin-left: -32px; border-radius: 9px; background: var(--ink); }
+.glass { position: relative; display: block; height: 100%; overflow: hidden; border-radius: 30px; }
+#make .f .cap { padding: 18px 24px 22px; background: none; }
+
+/* explainers and the voice sample: the tile is the board */
+#make .k { background: var(--paper); color: var(--ink); box-shadow: inset 0 0 0 2px #c9c4be; justify-content: space-between; }
+.board { position: relative; display: block; flex: 1; min-height: 0; overflow: hidden; }
+#make .k .board { margin: 2px 2px 0; border-bottom: 8px solid #c9c4be; }
+#make .k .board img, #make .k .board video { object-fit: contain; }
+#make .k .cap { padding: 14px 24px 20px; background: none; }
+#make .k .cap > span, #make .k .cap small { color: var(--quiet); }
+#make .k .go, #voice .b .go { background: var(--ink); color: var(--paper); }
+#voice .b .cap { padding: 12px 24px 22px; background: none; }
+.wave { display: flex; align-items: center; gap: 4px; height: 76px; padding: 0 24px; flex: none; margin-top: 8px; }
+.wave i { flex: 1; height: 100%; border-radius: 3px; background: var(--accent); transform: scaleY(calc(var(--h) * .5)); }
+
+/* compare fills its tile. Frames: the drawing steps forward */
+#voice .compare { flex: 1; aspect-ratio: auto; min-height: 0; }
+#voice .compare:focus-within { border-radius: var(--R) var(--R) 0 0; }
+#frames-stage canvas { transition: transform .35s var(--out); }
+#voice .f:hover canvas, #voice .f:focus-within canvas, #voice .f.mid canvas { transform: scale(1.1); }
+
+/* the Watch line waits below until the tile answers. Touch, no script and reduced motion show it at once */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .js #make .clip .cap > *, .js #voice .clip .cap > * { transition: transform .4s var(--out), opacity .25s; }
+  .js #make .clip:not(:hover, :focus-visible) .cap > *, .js #voice .clip:not(:hover, :focus-visible) .cap > * { transform: translateY(var(--sh, 24px)); }
+  .js #make .clip:not(:hover, :focus-visible) small, .js #voice .clip:not(:hover, :focus-visible) small { opacity: 0; }
+}
+
+@media (max-width: 1100px) {
+  #make .bento { grid-template-rows: 440px 300px 300px 350px 320px 300px 300px; gap: 12px; }
+  #make .a { grid-area: 1 / 1 / 2 / 13; }  #make .f { grid-area: 2 / 1 / 4 / 7; }
+  #make .b { grid-area: 2 / 7 / 3 / 13; }  #make .l { grid-area: 3 / 7 / 4 / 13; }
+  #make .k { grid-area: 4 / 1 / 5 / 7; }   #make .c { grid-area: 4 / 7 / 5 / 13; }
+  #make .g { grid-area: 5 / 1 / 6 / 6; }   #make .h { grid-area: 5 / 6 / 6 / 13; }
+  #make .d { grid-area: 6 / 1 / 7 / 7; }   #make .e { grid-area: 6 / 7 / 7 / 13; }
+  #make .m { grid-area: 7 / 1 / 8 / 13; }
+  #voice .bento { grid-template-rows: 560px 440px 420px 520px; gap: 12px; }
+  #voice .a { grid-area: 1 / 1 / 2 / 13; } #voice .b { grid-area: 2 / 1 / 3 / 7; }  #voice .c { grid-area: 2 / 7 / 3 / 13; }
+  #voice .d { grid-area: 3 / 1 / 4 / 8; }  #voice .f { grid-area: 3 / 8 / 4 / 13; } #voice .e { grid-area: 4 / 1 / 5 / 13; }
+}
+@media (max-width: 640px) {
+  #make .bento, #voice .bento { display: flex; flex-direction: column; }
+  #make .tile { flex: none; height: 300px; }
+  #make .a { height: 380px; } #make .f { height: 660px; } #make .k { height: auto; } #make .g, #make .h, #make .l { height: auto; }
+  #make .a strong { font-size: 30px; }
+  #make .k .board { flex: none; aspect-ratio: 16 / 9; }
+  #make article > .stage, #voice article > .stage { flex: none; }
+  #make article canvas, #voice article > .stage canvas { position: static; height: auto; max-height: none; }
+  #voice .b .board { flex: none; aspect-ratio: 16 / 9; }
+  #voice .compare { flex: none; aspect-ratio: 4 / 3; }
+}

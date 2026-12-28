@@ -11,145 +11,246 @@
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=my701t7n">
+<link rel="stylesheet" href="nav.css?v=my701t7n">
+<link rel="stylesheet" href="tiles.css?v=my701t7n">
+<link rel="stylesheet" href="story.css?v=my701t7n">
 </head>
 <body>
+<!-- Splash: camera meets AI. The mark draws itself, then its screen opens into the page. First thing in <body>. -->
+<div id="splash" aria-hidden="true">
+  <i class="rim"></i>
+  <i class="dark"><svg viewBox="0 0 28 24"><path pathLength="1" d="M2 12 L18 2 V22 Z"/><path pathLength="1" d="M18 2 L26 6 V18 L18 22"/></svg></i>
+</div>
+<style>
+  /* --k is one unit of the mark's 28 x 24 box, so the hole sits on the drawn quad (18,2 26,6 26,18 18,22) at any shape */
+  #splash { --k: calc(min(60vw, 60vh) / 28); --m: 15vmax; --r: 3px; display: none; position: fixed; inset: 0; z-index: 100; animation: splash-end 0s linear 1.45s forwards; }
+  html.splash #splash { display: block; }
+  #splash i { position: absolute; inset: 0; }
+  #splash .rim { background: #f25c05; animation: splash-rim 1.45s forwards; }
+  #splash .dark { background: #1a1613; animation: splash-dark 1.45s forwards; }
+  #splash svg { position: absolute; left: calc(50% - 14 * var(--k)); top: calc(50% - 12 * var(--k)); width: calc(28 * var(--k)); height: calc(24 * var(--k)); fill: none; stroke: #f25c05; stroke-width: .4; stroke-linejoin: round; }
+  #splash path { stroke-dasharray: 1 1; animation: splash-draw .5s cubic-bezier(.5,0,.3,1) both; }
+  @keyframes splash-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  @keyframes splash-end { to { visibility: hidden; pointer-events: none; } }
+  /* outer box, then the hole: shut (a point), the mark's own quad, then past every edge */
+  @keyframes splash-rim {
+    0%, 36% { clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0,
+      calc(50% + 8 * var(--k)) 50%, calc(50% + 8 * var(--k)) 50%, calc(50% + 8 * var(--k)) 50%, calc(50% + 8 * var(--k)) 50%, calc(50% + 8 * var(--k)) 50%, 0 0); }
+    36.1%, 43% { clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0,
+      calc(50% + 4 * var(--k)) calc(50% - 10 * var(--k)), calc(50% + 12 * var(--k)) calc(50% - 6 * var(--k)), calc(50% + 12 * var(--k)) calc(50% + 6 * var(--k)), calc(50% + 4 * var(--k)) calc(50% + 10 * var(--k)), calc(50% + 4 * var(--k)) calc(50% - 10 * var(--k)), 0 0);
+      animation-timing-function: cubic-bezier(.75,0,.2,1); }
+    100% { clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0,
+      calc(50% - 4 * var(--m)) calc(50% - 10 * var(--m)), calc(50% + 4 * var(--m)) calc(50% - 6 * var(--m)), calc(50% + 4 * var(--m)) calc(50% + 6 * var(--m)), calc(50% - 4 * var(--m)) calc(50% + 10 * var(--m)), calc(50% - 4 * var(--m)) calc(50% - 10 * var(--m)), 0 0); }
+  }
+  /* the same hole, --r wider all round, so orange shows as a rim */
+  @keyframes splash-dark {
+    0%, 36% { clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0,
+      calc(50% + 8 * var(--k)) 50%, calc(50% + 8 * var(--k)) 50%, calc(50% + 8 * var(--k)) 50%, calc(50% + 8 * var(--k)) 50%, calc(50% + 8 * var(--k)) 50%, 0 0); }
+    36.1%, 43% { clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0,
+      calc(50% + 4 * var(--k) - var(--r)) calc(50% - 10 * var(--k) - 1.6 * var(--r)), calc(50% + 12 * var(--k) + var(--r)) calc(50% - 6 * var(--k) - var(--r)), calc(50% + 12 * var(--k) + var(--r)) calc(50% + 6 * var(--k) + var(--r)), calc(50% + 4 * var(--k) - var(--r)) calc(50% + 10 * var(--k) + 1.6 * var(--r)), calc(50% + 4 * var(--k) - var(--r)) calc(50% - 10 * var(--k) - 1.6 * var(--r)), 0 0);
+      animation-timing-function: cubic-bezier(.75,0,.2,1); }
+    100% { clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0,
+      calc(50% - 4 * var(--m) - var(--r)) calc(50% - 10 * var(--m) - 1.6 * var(--r)), calc(50% + 4 * var(--m) + var(--r)) calc(50% - 6 * var(--m) - var(--r)), calc(50% + 4 * var(--m) + var(--r)) calc(50% + 6 * var(--m) + var(--r)), calc(50% - 4 * var(--m) - var(--r)) calc(50% + 10 * var(--m) + 1.6 * var(--r)), calc(50% - 4 * var(--m) - var(--r)) calc(50% - 10 * var(--m) - 1.6 * var(--r)), 0 0); }
+  }
+  @media print { html.splash #splash { display: none; } }
+</style>
+<script>
+(() => {
+  // once a visit, never with reduced motion. Tells the page with `opened` (and window.opened) either way
+  const el = document.getElementById('splash'), root = document.documentElement, skips = ['pointerdown', 'keydown', 'wheel', 'touchstart'], how = { capture: true, passive: true };
+  let seen = false;
+  try { seen = !!sessionStorage.getItem('seen'); sessionStorage.setItem('seen', '1'); } catch (e) {}
+  const open = () => { skips.forEach(n => removeEventListener(n, open, how)); el.remove(); window.opened = true; document.dispatchEvent(new Event('opened')); };
+  if (seen || matchMedia('(prefers-reduced-motion: reduce)').matches) return open();
+  root.classList.add('splash');
+  skips.forEach(n => addEventListener(n, open, how));
+  el.addEventListener('animationend', e => { if (e.animationName === 'splash-end') open(); });
+})();
+</script>
 <a class="skip" href="#main">Skip to the page</a>
 
-<svg style="display:none" aria-hidden="true"><symbol id="i-arrow-up-right" viewBox="0 0 24 24"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></symbol><symbol id="i-arrow-down" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></symbol><symbol id="i-pause" viewBox="0 0 24 24"><rect x="14" y="3" width="5" height="18" rx="1"/><rect x="5" y="3" width="5" height="18" rx="1"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/></symbol><symbol id="i-clapperboard" viewBox="0 0 24 24"><path d="m12.296 3.464 3.02 3.956"/><path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3z"/><path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="m6.18 5.276 3.1 3.899"/></symbol><symbol id="i-shopping-bag" viewBox="0 0 24 24"><path d="M16 10a4 4 0 0 1-8 0"/><path d="M3.103 6.034h17.794"/><path d="M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z"/></symbol><symbol id="i-megaphone" viewBox="0 0 24 24"><path d="M11 6a13 13 0 0 0 8.4-2.8A1 1 0 0 1 21 4v12a1 1 0 0 1-1.6.8A13 13 0 0 0 11 14H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/><path d="M6 14a12 12 0 0 0 2.4 7.2 2 2 0 0 0 3.2-2.4A8 8 0 0 1 10 14"/><path d="M8 6v8"/></symbol><symbol id="i-tv" viewBox="0 0 24 24"><path d="m17 2-5 5-5-5"/><rect width="20" height="15" x="2" y="7" rx="2"/></symbol><symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/></symbol><symbol id="i-smartphone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2" ry="2"/><path d="M12 18h.01"/></symbol><symbol id="i-video" viewBox="0 0 24 24"><path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"/><rect x="2" y="6" width="14" height="12" rx="2"/></symbol><symbol id="i-user-round" viewBox="0 0 24 24"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></symbol><symbol id="i-presentation" viewBox="0 0 24 24"><path d="M2 3h20"/><path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3"/><path d="m7 21 5-5 5 5"/></symbol><symbol id="i-shapes" viewBox="0 0 24 24"><path d="M8.3 10a.7.7 0 0 1-.626-1.079L11.4 3a.7.7 0 0 1 1.198-.043L16.3 8.9a.7.7 0 0 1-.572 1.1Z"/><rect x="3" y="14" width="7" height="7" rx="1"/><circle cx="17.5" cy="17.5" r="3.5"/></symbol><symbol id="i-moon-star" viewBox="0 0 24 24"><path d="M18 5h4"/><path d="M20 3v4"/><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></symbol><symbol id="i-file-text" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></symbol><symbol id="i-users-round" viewBox="0 0 24 24"><path d="M18 21a8 8 0 0 0-16 0"/><circle cx="10" cy="8" r="5"/><path d="M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3"/></symbol><symbol id="i-waypoints" viewBox="0 0 24 24"><path d="m10.586 5.414-5.172 5.172"/><path d="m18.586 13.414-5.172 5.172"/><path d="M6 12h12"/><circle cx="12" cy="20" r="2"/><circle cx="12" cy="4" r="2"/><circle cx="20" cy="12" r="2"/><circle cx="4" cy="12" r="2"/></symbol><symbol id="i-atom" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><path d="M20.2 20.2c2.04-2.03.02-7.36-4.5-11.9-4.54-4.52-9.87-6.54-11.9-4.5-2.04 2.03-.02 7.36 4.5 11.9 4.54 4.52 9.87 6.54 11.9 4.5"/><path d="M15.7 15.7c4.52-4.54 6.54-9.87 4.5-11.9-2.03-2.04-7.36-.02-11.9 4.5-4.52 4.54-6.54 9.87-4.5 11.9 2.03 2.04 7.36.02 11.9-4.5"/></symbol><symbol id="i-sliders-horizontal" viewBox="0 0 24 24"><path d="M10 5H3"/><path d="M12 19H3"/><path d="M14 3v4"/><path d="M16 17v4"/><path d="M21 12h-9"/><path d="M21 19h-5"/><path d="M21 5h-7"/><path d="M8 10v4"/><path d="M8 12H3"/></symbol><symbol id="i-git-fork" viewBox="0 0 24 24"><circle cx="12" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><circle cx="18" cy="6" r="3"/><path d="M18 9v2c0 .6-.4 1-1 1H7c-.6 0-1-.4-1-1V9"/><path d="M12 12v3"/></symbol><symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 19v3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><rect x="9" y="2" width="6" height="13" rx="3"/></symbol><symbol id="i-scan-line" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/></symbol><symbol id="i-rotate-ccw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></symbol><symbol id="i-audio-lines" viewBox="0 0 24 24"><path d="M2 10v3"/><path d="M6 6v11"/><path d="M10 3v18"/><path d="M14 8v7"/><path d="M18 5v13"/><path d="M22 10v3"/></symbol><symbol id="i-languages" viewBox="0 0 24 24"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></symbol><symbol id="i-person-standing" viewBox="0 0 24 24"><path d="M12 8v6"/><path d="m16 21-.59-1.27A32.6 32.6 0 0 0 12 14a32.6 32.6 0 0 0-3.41 5.73L8 21"/><path d="M5 6s3.5 2 7 2 7-2 7-2"/><circle cx="12" cy="4" r="1" fill="currentColor"/></symbol><symbol id="i-chevrons-left-right" viewBox="0 0 24 24"><path d="m9 7-5 5 5 5"/><path d="m15 7 5 5-5 5"/></symbol><symbol id="i-layers" viewBox="0 0 24 24"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></symbol><symbol id="i-package-open" viewBox="0 0 24 24"><path d="M12 22v-9"/><path d="M15.17 2.21a1.67 1.67 0 0 1 1.63 0L21 4.57a1.93 1.93 0 0 1 0 3.36L8.82 14.79a1.66 1.66 0 0 1-1.64 0L3 12.43a1.93 1.93 0 0 1 0-3.36z"/><path d="M20 13v3.87a2.06 2.06 0 0 1-1.11 1.83l-6 3.08a1.93 1.93 0 0 1-1.78 0l-6-3.08A2.06 2.06 0 0 1 4 16.87V13"/><path d="M21 12.43a1.93 1.93 0 0 0 0-3.36L8.83 2.2a1.64 1.64 0 0 0-1.63 0L3 4.57a1.93 1.93 0 0 0 0 3.36l12.18 6.86a1.64 1.64 0 0 0 1.63 0z"/></symbol><symbol id="i-lock-keyhole" viewBox="0 0 24 24"><circle cx="12" cy="16" r="1"/><rect x="3" y="10" width="18" height="12" rx="2"/><path d="M7 10V7a5 5 0 0 1 10 0v3"/></symbol><symbol id="i-cpu" viewBox="0 0 24 24"><path d="M12 20v2"/><path d="M12 2v2"/><path d="M17 20v2"/><path d="M17 2v2"/><path d="M2 12h2"/><path d="M2 17h2"/><path d="M2 7h2"/><path d="M20 12h2"/><path d="M20 17h2"/><path d="M20 7h2"/><path d="M7 20v2"/><path d="M7 2v2"/><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="8" y="8" width="8" height="8" rx="1"/></symbol><symbol id="i-infinity" viewBox="0 0 24 24"><path d="M6 16c5 0 7-8 12-8a4 4 0 0 1 0 8c-5 0-7-8-12-8a4 4 0 1 0 0 8"/></symbol><symbol id="i-chart-no-axes-combined" viewBox="0 0 24 24"><path d="M12 16v5"/><path d="M16 14.639V21"/><path d="M20 10.656V21"/><path d="m22 3-8.646 8.646a.5.5 0 0 1-.708 0L9.354 8.354a.5.5 0 0 0-.707 0L2 15"/><path d="M4 18.463V21"/><path d="M8 14.656V21"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></symbol><symbol id="i-send" viewBox="0 0 24 24"><path d="M10.03 15.76a3 3 0 0 0-1.8-1.8l-5.71-2.08a1 1 0 0 1 .1-1.8l17-7a1 1 0 0 1 1.3 1.3l-7 17a1 1 0 0 1-1.86-.04z"/><path d="M20.7 3.3 9.34 14.66"/></symbol><symbol id="i-flask-conical" viewBox="0 0 24 24"><path d="M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2"/><path d="M6.453 15h11.094"/><path d="M8.5 2h7"/></symbol><symbol id="i-scan-face" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M9 9h.01"/><path d="M15 9h.01"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol><symbol id="i-film" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M7 3v18"/><path d="M3 7.5h4"/><path d="M3 12h18"/><path d="M3 16.5h4"/><path d="M17 3v18"/><path d="M17 7.5h4"/><path d="M17 16.5h4"/></symbol><symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></symbol><symbol id="i-building-2" viewBox="0 0 24 24"><path d="M10 12h4"/><path d="M10 8h4"/><path d="M14 21v-3a2 2 0 0 0-4 0v3"/><path d="M6 10H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2"/><path d="M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"/></symbol><symbol id="i-store" viewBox="0 0 24 24"><path d="M15 21v-5a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v5"/><path d="M17.774 10.31a1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.451 0 1.12 1.12 0 0 0-1.548 0 2.5 2.5 0 0 1-3.452 0 1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.77-3.248l2.889-4.184A2 2 0 0 1 7 2h10a2 2 0 0 1 1.653.873l2.895 4.192a2.5 2.5 0 0 1-3.774 3.244"/><path d="M4 10.95V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8.05"/></symbol><symbol id="i-rocket" viewBox="0 0 24 24"><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09"/><path d="M9 12a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.4 22.4 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 .05 5 .05"/></symbol><symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"/><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol><symbol id="i-mail" viewBox="0 0 24 24"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"/><rect x="2" y="4" width="20" height="16" rx="2"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol></svg>
-<header class="top"><div class="bar wrap">
-  <a class="name" href="#top" aria-label="Spatial Studios, top of the page">
-    <svg viewBox="0 0 28 24" width="28" height="24" aria-hidden="true"><path d="M2 12 L18 2 V22 Z M18 2 L26 6 V18 L18 22" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/></svg>
-    Spatial Studios
+<svg style="display:none" aria-hidden="true"><symbol id="i-arrow-up-right" viewBox="0 0 24 24"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></symbol><symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 5h16"/><path d="M4 12h16"/><path d="M4 19h16"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol><symbol id="i-arrow-down" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></symbol><symbol id="i-lightbulb" viewBox="0 0 24 24"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></symbol><symbol id="i-pause" viewBox="0 0 24 24"><rect x="14" y="3" width="5" height="18" rx="1"/><rect x="5" y="3" width="5" height="18" rx="1"/></symbol><symbol id="i-file-text" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></symbol><symbol id="i-braces" viewBox="0 0 24 24"><path d="M8 3H7a2 2 0 0 0-2 2v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5c0 1.1.9 2 2 2h1"/><path d="M16 21h1a2 2 0 0 0 2-2v-5c0-1.1.9-2 2-2a2 2 0 0 1-2-2V5a2 2 0 0 0-2-2h-1"/></symbol><symbol id="i-box" viewBox="0 0 24 24"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></symbol><symbol id="i-move-3d" viewBox="0 0 24 24"><path d="M5 3v16h16"/><path d="m5 19 6-6"/><path d="m2 6 3-3 3 3"/><path d="m18 16 3 3-3 3"/></symbol><symbol id="i-film" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M7 3v18"/><path d="M3 7.5h4"/><path d="M3 12h18"/><path d="M3 16.5h4"/><path d="M17 3v18"/><path d="M17 7.5h4"/><path d="M17 16.5h4"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/></symbol><symbol id="i-clapperboard" viewBox="0 0 24 24"><path d="m12.296 3.464 3.02 3.956"/><path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3z"/><path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="m6.18 5.276 3.1 3.899"/></symbol><symbol id="i-smartphone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2" ry="2"/><path d="M12 18h.01"/></symbol><symbol id="i-shopping-bag" viewBox="0 0 24 24"><path d="M16 10a4 4 0 0 1-8 0"/><path d="M3.103 6.034h17.794"/><path d="M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z"/></symbol><symbol id="i-shapes" viewBox="0 0 24 24"><path d="M8.3 10a.7.7 0 0 1-.626-1.079L11.4 3a.7.7 0 0 1 1.198-.043L16.3 8.9a.7.7 0 0 1-.572 1.1Z"/><rect x="3" y="14" width="7" height="7" rx="1"/><circle cx="17.5" cy="17.5" r="3.5"/></symbol><symbol id="i-presentation" viewBox="0 0 24 24"><path d="M2 3h20"/><path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3"/><path d="m7 21 5-5 5 5"/></symbol><symbol id="i-megaphone" viewBox="0 0 24 24"><path d="M11 6a13 13 0 0 0 8.4-2.8A1 1 0 0 1 21 4v12a1 1 0 0 1-1.6.8A13 13 0 0 0 11 14H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/><path d="M6 14a12 12 0 0 0 2.4 7.2 2 2 0 0 0 3.2-2.4A8 8 0 0 1 10 14"/><path d="M8 6v8"/></symbol><symbol id="i-video" viewBox="0 0 24 24"><path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"/><rect x="2" y="6" width="14" height="12" rx="2"/></symbol><symbol id="i-user-round" viewBox="0 0 24 24"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></symbol><symbol id="i-tv" viewBox="0 0 24 24"><path d="m17 2-5 5-5-5"/><rect width="20" height="15" x="2" y="7" rx="2"/></symbol><symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/></symbol><symbol id="i-moon-star" viewBox="0 0 24 24"><path d="M18 5h4"/><path d="M20 3v4"/><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></symbol><symbol id="i-users-round" viewBox="0 0 24 24"><path d="M18 21a8 8 0 0 0-16 0"/><circle cx="10" cy="8" r="5"/><path d="M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3"/></symbol><symbol id="i-waypoints" viewBox="0 0 24 24"><path d="m10.586 5.414-5.172 5.172"/><path d="m18.586 13.414-5.172 5.172"/><path d="M6 12h12"/><circle cx="12" cy="20" r="2"/><circle cx="12" cy="4" r="2"/><circle cx="20" cy="12" r="2"/><circle cx="4" cy="12" r="2"/></symbol><symbol id="i-atom" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><path d="M20.2 20.2c2.04-2.03.02-7.36-4.5-11.9-4.54-4.52-9.87-6.54-11.9-4.5-2.04 2.03-.02 7.36 4.5 11.9 4.54 4.52 9.87 6.54 11.9 4.5"/><path d="M15.7 15.7c4.52-4.54 6.54-9.87 4.5-11.9-2.03-2.04-7.36-.02-11.9 4.5-4.52 4.54-6.54 9.87-4.5 11.9 2.03 2.04 7.36.02 11.9-4.5"/></symbol><symbol id="i-sliders-horizontal" viewBox="0 0 24 24"><path d="M10 5H3"/><path d="M12 19H3"/><path d="M14 3v4"/><path d="M16 17v4"/><path d="M21 12h-9"/><path d="M21 19h-5"/><path d="M21 5h-7"/><path d="M8 10v4"/><path d="M8 12H3"/></symbol><symbol id="i-git-fork" viewBox="0 0 24 24"><circle cx="12" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><circle cx="18" cy="6" r="3"/><path d="M18 9v2c0 .6-.4 1-1 1H7c-.6 0-1-.4-1-1V9"/><path d="M12 12v3"/></symbol><symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 19v3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><rect x="9" y="2" width="6" height="13" rx="3"/></symbol><symbol id="i-scan-line" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/></symbol><symbol id="i-rotate-ccw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></symbol><symbol id="i-audio-lines" viewBox="0 0 24 24"><path d="M2 10v3"/><path d="M6 6v11"/><path d="M10 3v18"/><path d="M14 8v7"/><path d="M18 5v13"/><path d="M22 10v3"/></symbol><symbol id="i-languages" viewBox="0 0 24 24"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></symbol><symbol id="i-person-standing" viewBox="0 0 24 24"><path d="M12 8v6"/><path d="m16 21-.59-1.27A32.6 32.6 0 0 0 12 14a32.6 32.6 0 0 0-3.41 5.73L8 21"/><path d="M5 6s3.5 2 7 2 7-2 7-2"/><circle cx="12" cy="4" r="1" fill="currentColor"/></symbol><symbol id="i-chevrons-left-right" viewBox="0 0 24 24"><path d="m9 7-5 5 5 5"/><path d="m15 7 5 5-5 5"/></symbol><symbol id="i-layers" viewBox="0 0 24 24"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></symbol><symbol id="i-package-open" viewBox="0 0 24 24"><path d="M12 22v-9"/><path d="M15.17 2.21a1.67 1.67 0 0 1 1.63 0L21 4.57a1.93 1.93 0 0 1 0 3.36L8.82 14.79a1.66 1.66 0 0 1-1.64 0L3 12.43a1.93 1.93 0 0 1 0-3.36z"/><path d="M20 13v3.87a2.06 2.06 0 0 1-1.11 1.83l-6 3.08a1.93 1.93 0 0 1-1.78 0l-6-3.08A2.06 2.06 0 0 1 4 16.87V13"/><path d="M21 12.43a1.93 1.93 0 0 0 0-3.36L8.83 2.2a1.64 1.64 0 0 0-1.63 0L3 4.57a1.93 1.93 0 0 0 0 3.36l12.18 6.86a1.64 1.64 0 0 0 1.63 0z"/></symbol><symbol id="i-lock-keyhole" viewBox="0 0 24 24"><circle cx="12" cy="16" r="1"/><rect x="3" y="10" width="18" height="12" rx="2"/><path d="M7 10V7a5 5 0 0 1 10 0v3"/></symbol><symbol id="i-cpu" viewBox="0 0 24 24"><path d="M12 20v2"/><path d="M12 2v2"/><path d="M17 20v2"/><path d="M17 2v2"/><path d="M2 12h2"/><path d="M2 17h2"/><path d="M2 7h2"/><path d="M20 12h2"/><path d="M20 17h2"/><path d="M20 7h2"/><path d="M7 20v2"/><path d="M7 2v2"/><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="8" y="8" width="8" height="8" rx="1"/></symbol><symbol id="i-infinity" viewBox="0 0 24 24"><path d="M6 16c5 0 7-8 12-8a4 4 0 0 1 0 8c-5 0-7-8-12-8a4 4 0 1 0 0 8"/></symbol><symbol id="i-chart-no-axes-combined" viewBox="0 0 24 24"><path d="M12 16v5"/><path d="M16 14.639V21"/><path d="M20 10.656V21"/><path d="m22 3-8.646 8.646a.5.5 0 0 1-.708 0L9.354 8.354a.5.5 0 0 0-.707 0L2 15"/><path d="M4 18.463V21"/><path d="M8 14.656V21"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></symbol><symbol id="i-send" viewBox="0 0 24 24"><path d="M10.03 15.76a3 3 0 0 0-1.8-1.8l-5.71-2.08a1 1 0 0 1 .1-1.8l17-7a1 1 0 0 1 1.3 1.3l-7 17a1 1 0 0 1-1.86-.04z"/><path d="M20.7 3.3 9.34 14.66"/></symbol><symbol id="i-flask-conical" viewBox="0 0 24 24"><path d="M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2"/><path d="M6.453 15h11.094"/><path d="M8.5 2h7"/></symbol><symbol id="i-scan-face" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M9 9h.01"/><path d="M15 9h.01"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol><symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></symbol><symbol id="i-building-2" viewBox="0 0 24 24"><path d="M10 12h4"/><path d="M10 8h4"/><path d="M14 21v-3a2 2 0 0 0-4 0v3"/><path d="M6 10H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2"/><path d="M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"/></symbol><symbol id="i-store" viewBox="0 0 24 24"><path d="M15 21v-5a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v5"/><path d="M17.774 10.31a1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.451 0 1.12 1.12 0 0 0-1.548 0 2.5 2.5 0 0 1-3.452 0 1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.77-3.248l2.889-4.184A2 2 0 0 1 7 2h10a2 2 0 0 1 1.653.873l2.895 4.192a2.5 2.5 0 0 1-3.774 3.244"/><path d="M4 10.95V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8.05"/></symbol><symbol id="i-rocket" viewBox="0 0 24 24"><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09"/><path d="M9 12a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.4 22.4 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 .05 5 .05"/></symbol><symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"/><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol><symbol id="i-mail" viewBox="0 0 24 24"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"/><rect x="2" y="4" width="20" height="16" rx="2"/></symbol></svg>
+<script>document.documentElement.classList.add('nav-js');</script>
+<header class="site" data-bar="light"><div class="wrap site-row">
+  <a class="site-name" href="#top" aria-label="Spatial Studios, top of the page">
+    <svg viewBox="0 0 28 24" width="28" height="24" aria-hidden="true"><path class="cone" d="M18 2 L2 12 L18 22"/><path d="M18 2 V22 M18 2 L26 6 V18 L18 22"/></svg>
+    <span>Spatial Studios</span>
   </a>
-  <nav aria-label="Sections"><i class="mark" aria-hidden="true"></i>
+  <nav class="site-links" aria-label="Sections"><i class="site-mark" aria-hidden="true"></i>
+    <a href="#what">What we do</a>
     <a href="#make">What we make</a>
     <a href="#process">How it works</a>
     <a href="#films">Films</a>
-    <a href="#voice">Voice and finish</a>
     <a href="#products">Products</a>
   </nav>
-  <a class="button" href="mailto:info@pavii.tech?subject=Spatial%20Studios">Talk to us<svg class="i" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></a>
-</div></header>
+  <a class="button site-talk" href="mailto:info@pavii.tech?subject=Spatial%20Studios">Talk to us<svg class="i" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></a>
+  <button class="site-menu" type="button" aria-expanded="false" aria-controls="site-sheet" aria-label="Open the menu"><svg class="i" aria-hidden="true"><use href="#i-menu"/></svg></button>
+</div><i class="site-progress" aria-hidden="true"></i></header>
+
+<dialog class="site-sheet" id="site-sheet" aria-label="Menu">
+  <div class="wrap site-row"><button class="site-menu" type="button" aria-label="Close the menu"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+  <nav class="wrap" aria-label="Sections">
+    <a href="#what">What we do</a>
+    <a href="#make">What we make</a>
+    <a href="#process">How it works</a>
+    <a href="#films">Films</a>
+    <a href="#products">Products</a>
+  </nav>
+  <div class="wrap site-foot"><a class="button big" href="mailto:info@pavii.tech?subject=Spatial%20Studios">Talk to us<svg class="i" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></a></div>
+</dialog>
 
 <main id="main">
 
-<section class="hero wrap" id="top">
+<section class="hero" id="top" data-tone="light"><div class="wrap">
+  <h1><span class="ln"><span>Where camera</span></span> <span class="ln"><span>meets AI</span></span></h1>
   <div class="hero-text">
-    <h1>Where camera meets AI</h1>
     <p class="we">We make <span class="slot"><span class="sr">films, ads, series and social video</span><span id="word" aria-hidden="true">films</span></span></p>
     <p>Bring a script. We build every shot in code, so you can change it and render it again until it is right.</p>
     <div class="actions">
       <a class="button" href="#films">Watch the films<svg class="i" aria-hidden="true"><use href="#i-arrow-down"/></svg></a>
-      <a class="button plain" href="#process">See how it works<svg class="i" aria-hidden="true"><use href="#i-arrow-down"/></svg></a>
+      <a class="button plain" href="#what">See how a shot is made<svg class="i" aria-hidden="true"><use href="#i-arrow-down"/></svg></a>
     </div>
   </div>
   <div class="set">
     <div class="stage" id="set" tabindex="0" role="group" aria-label="A film set: a camera on a track films onto a large screen. Drag to look around, or use the arrow keys.">
       <img src="media/set.jpg" alt="A film camera on a track, its orange field of view opening onto a screen that shows a frame from our film" width="1400" height="1160" fetchpriority="high">
     </div>
-    <div class="reels" role="group" aria-label="Choose what plays on the screen">
-      <button type="button" aria-pressed="true" data-clip="fight">Duel</button><button type="button" aria-pressed="false" data-clip="rabbit">Rabbit</button><button type="button" aria-pressed="false" data-clip="can">Can</button><button type="button" aria-pressed="false" data-clip="drone">Lake</button><button type="button" aria-pressed="false" data-clip="autumn">Autumn</button>
+    <div class="reels" role="group" aria-label="The film set">
+      <button type="button" aria-pressed="true" data-clip="fight">Duel</button><button type="button" aria-pressed="false" data-clip="rabbit">Rabbit</button><button type="button" aria-pressed="false" data-clip="can">Can</button><button type="button" aria-pressed="false" data-clip="drone">Lake</button>
+      <button type="button" class="lights" id="lights" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-lightbulb"/></svg><span>Lights off</span></button>
       <button type="button" class="pause" id="hero-pause" hidden aria-label="Pause the moving parts"><svg class="i" aria-hidden="true"><use href="#i-pause"/></svg></button>
     </div>
   </div>
-</section>
+</div></section>
 
+<section class="what" id="what" data-tone="dark"><div class="wrap">
+  <div class="what-head">
+    <h2>You write the scene. We build it in code and film it.</h2>
+    <p>This is one real shot from our duel. Drag across it, from the line in the script to the finished frame.</p>
+  </div>
+  <div class="passes" id="passes" style="--b1:20%;--b2:40%;--b3:60%;--b4:80%">
+    <div class="pass p0"><p>Giant gold hands tear a neighbour island loose.</p></div>
+    <div class="pass p1"><pre aria-label="Part of the code of this shot"><i># he gets under it and heaves, behind him</i>
+<i># the two gold hands do the same</i>
+<b>giant</b>(<u>'f01a'</u>, <u>2615</u>, <u>30</u>,
+  lens=<u>30</u>,
+  king=<b>figure</b>(<u>'k'</u>, <u>30</u>, _Kpose),
+  hands=<b>_hands</b>(_l1, <u>30</u>),
+  props=_mother,
+  shake=[(<u>12</u>, <u>.02</u>, <u>.3</u>),
+         (<u>19</u>, <u>.05</u>, <u>.35</u>)])</pre></div>
+    <img class="pass p2" src="media/shot-wire.jpg" alt="The same shot as an orange wireframe" width="1600" height="900" loading="lazy">
+    <img class="pass p3" src="media/shot-clay.jpg" alt="The same shot as a grey clay model" width="1600" height="900" loading="lazy">
+    <img class="pass p4" src="media/fight.jpg" alt="The finished frame: a bearded king with gold armlets heaves while two huge gold hands lift an island into a blue sky" width="1920" height="1080" loading="lazy">
+    <i class="cut c1"></i><i class="cut c2"></i><i class="cut c3"></i><i class="cut c4"></i>
+    <input type="range" min="0" max="4" step="0.01" value="2" aria-label="Move from the script to the finished frame">
+  </div>
+  <ol class="pass-names" id="pass-names">
+    <li><button type="button"><svg class="i" aria-hidden="true"><use href="#i-file-text"/></svg><b>Script</b><span>One line of the story</span></button></li>
+    <li><button type="button"><svg class="i" aria-hidden="true"><use href="#i-braces"/></svg><b>Code</b><span>Lens, bodies, movement</span></button></li>
+    <li><button type="button"><svg class="i" aria-hidden="true"><use href="#i-box"/></svg><b>Shapes</b><span>Built from the code</span></button></li>
+    <li><button type="button"><svg class="i" aria-hidden="true"><use href="#i-move-3d"/></svg><b>Movement</b><span>Posed, broken, falling</span></button></li>
+    <li><button type="button"><svg class="i" aria-hidden="true"><use href="#i-film"/></svg><b>Film</b><span>Light, colour, sky</span></button></li>
+  </ol>
+</div></section>
+
+<!-- "What we can make": tiles in reading order, placed by tiles.css. Replaces section #make. -->
 <section class="wrap block" id="make">
   <div class="head">
     <h2>What we can make</h2>
-    <p>Films, ads, series and social video. Open any clip to watch the whole thing with sound.</p>
+    <p>These are samples of what we can make. Open any clip to watch the whole thing with sound.</p>
   </div>
   <div class="bento make">
     <a class="tile clip a" href="media/fight.mp4" data-play="fight" data-title="The Storm God and the King of Ten Crowns" data-note="2 min 39 s, flashing light">
       <img src="media/t-fight.jpg" alt="" width="800" height="450" loading="lazy">
       <video data-src="media/p-fight.mp4" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
-      <span class="go"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg></span>
+      <span class="bars" aria-hidden="true"></span>
+      <span class="go"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg><b aria-hidden="true">Watch</b></span>
       <span class="cap"><strong><svg class="i" aria-hidden="true"><use href="#i-clapperboard"/></svg>Films and series</strong><span>Full stories, with the same characters from the first scene to the last.</span><small>Watch: The Storm God and the King of Ten Crowns, 2 min 39 s, flashing light</small></span>
+    </a>
+    <a class="tile clip f" href="media/autumn.mp4" data-play="autumn" data-title="Autumn Leaves, wide version" data-note="15 s, silent">
+      <span class="hold"><span class="phone"><span class="glass">
+      <img src="media/t-autumn.jpg" alt="" width="800" height="450" loading="lazy">
+      <video data-src="media/p-autumn.mp4" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+      </span></span></span>
+      <span class="go"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg><b aria-hidden="true">Watch</b></span>
+      <span class="cap"><strong><svg class="i" aria-hidden="true"><use href="#i-smartphone"/></svg>Reels</strong><span>Short and vertical, made for a phone.</span><small>Watch: Autumn Leaves, wide version, 15 s, silent</small></span>
     </a>
     <a class="tile clip b" href="media/can.mp4" data-play="can" data-title="Product ad for a Pavii drink" data-note="15 s">
       <img src="media/t-can.jpg" alt="" width="800" height="450" loading="lazy">
       <video data-src="media/p-can.mp4" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
-      <span class="go"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg></span>
+      <span class="go"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg><b aria-hidden="true">Watch</b></span>
       <span class="cap"><strong><svg class="i" aria-hidden="true"><use href="#i-shopping-bag"/></svg>Product ads</strong><span>Your product as the hero of the shot.</span><small>Watch: Product ad for a Pavii drink, 15 s</small></span>
+    </a>
+    <article tabindex="0" class="tile l">
+      <div class="stage" id="motion-stage"><canvas role="img" aria-label="A grid of squares that turn into circles in a wave. The wave follows the pointer."></canvas></div>
+      <div class="cap"><h3><svg class="i" aria-hidden="true"><use href="#i-shapes"/></svg>Motion design</h3><p>Shapes, type and charts that move in time.</p></div>
+    </article>
+    <a class="tile clip k" href="media/gamma.mp4" data-play="gamma" data-title="Gamma exposure, explained" data-note="2 min 52 s">
+      <span class="board">
+      <img src="media/t-gamma.jpg" alt="" width="800" height="450" loading="lazy">
+      <video data-src="media/p-gamma.mp4" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+      </span>
+      <span class="go"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg><b aria-hidden="true">Watch</b></span>
+      <span class="cap"><strong><svg class="i" aria-hidden="true"><use href="#i-presentation"/></svg>Explainers</strong><span>Hard ideas, drawn and spoken step by step.</span><small>Watch: Gamma exposure, explained, 2 min 52 s</small></span>
     </a>
     <a class="tile clip c" href="media/drone.mp4" data-play="drone" data-title="Pavii brand film" data-note="48 s">
       <img src="media/t-drone.jpg" alt="" width="800" height="450" loading="lazy">
       <video data-src="media/p-drone.mp4" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
-      <span class="go"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg></span>
+      <span class="go"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg><b aria-hidden="true">Watch</b></span>
       <span class="cap"><strong><svg class="i" aria-hidden="true"><use href="#i-megaphone"/></svg>Brand films</strong><span>A mood, a place and your name in it.</span><small>Watch: Pavii brand film, 48 s</small></span>
     </a>
+    <article tabindex="0" class="tile g">
+      <div class="stage" id="ugc-stage"><canvas role="img" aria-label="Line drawing of a phone in front of a ring light, with a person talking on its screen and a can on the table next to it."></canvas></div>
+      <div class="cap"><h3><svg class="i" aria-hidden="true"><use href="#i-video"/></svg>UGC-style videos</h3><p>Your product, shown the way a real customer would film it.</p></div>
+    </article>
+    <article tabindex="0" class="tile h">
+      <div class="stage" id="face-stage"><canvas role="img" aria-label="Line drawing of three screens showing the same face in three different outfits and places. The eyes follow the pointer."></canvas></div>
+      <div class="cap"><h3><svg class="i" aria-hidden="true"><use href="#i-user-round"/></svg>Presenter videos</h3><p>One face for your brand, in any outfit and on any set.</p></div>
+    </article>
     <a class="tile clip d" href="media/roommates.mp4" data-play="roommates" data-title="Two roommates, an animated scene" data-note="30 s">
       <img src="media/t-roommates.jpg" alt="" width="800" height="450" loading="lazy">
       <video data-src="media/p-roommates.mp4" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
-      <span class="go"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg></span>
+      <span class="go"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg><b aria-hidden="true">Watch</b></span>
       <span class="cap"><strong><svg class="i" aria-hidden="true"><use href="#i-tv"/></svg>Animated series</strong><span>Episodes with a cast that stays the same.</span><small>Watch: Two roommates, an animated scene, 30 s</small></span>
     </a>
     <a class="tile clip e" href="media/rabbit.mp4" data-play="rabbit" data-title="The world through the eyes of a rabbit" data-note="1 min 12 s, violent ending with some blood">
       <img src="media/t-rabbit.jpg" alt="" width="800" height="450" loading="lazy">
       <video data-src="media/p-rabbit.mp4" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
-      <span class="go"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg></span>
+      <span class="go"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg><b aria-hidden="true">Watch</b></span>
       <span class="cap"><strong><svg class="i" aria-hidden="true"><use href="#i-sparkles"/></svg>VFX and B-roll</strong><span>Shots that are hard, slow or unsafe to film.</span><small>Watch: The world through the eyes of a rabbit, 1 min 12 s, violent ending with some blood</small></span>
     </a>
-    <a class="tile clip f" href="media/autumn.mp4" data-play="autumn" data-title="Autumn Leaves, wide version" data-note="15 s, silent">
-      <img src="media/t-autumn.jpg" alt="" width="800" height="450" loading="lazy">
-      <video data-src="media/p-autumn.mp4" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
-      <span class="go"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg></span>
-      <span class="cap"><strong><svg class="i" aria-hidden="true"><use href="#i-smartphone"/></svg>Reels</strong><span>Short and vertical, made for a phone.</span><small>Watch: Autumn Leaves, wide version, 15 s, silent</small></span>
-    </a>
-    <article class="tile g">
-      <div class="stage" id="ugc-stage"><canvas role="img" aria-label="Line drawing of a phone in front of a ring light, with a person talking on its screen and a can on the table next to it."></canvas></div>
-      <div class="cap"><h3><svg class="i" aria-hidden="true"><use href="#i-video"/></svg>UGC-style videos</h3><p>Your product, shown the way a real customer would film it.</p></div>
-    </article>
-    <article class="tile h">
-      <div class="stage" id="face-stage"><canvas role="img" aria-label="Line drawing of three screens showing the same face in three different outfits and places. The eyes follow the pointer."></canvas></div>
-      <div class="cap"><h3><svg class="i" aria-hidden="true"><use href="#i-user-round"/></svg>Presenter videos</h3><p>One face for your brand, in any outfit and on any set.</p></div>
-    </article>
-    <a class="tile clip k" href="media/gamma.mp4" data-play="gamma" data-title="Gamma exposure, explained" data-note="2 min 52 s">
-      <img src="media/t-gamma.jpg" alt="" width="800" height="450" loading="lazy">
-      <video data-src="media/p-gamma.mp4" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
-      <span class="go"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg></span>
-      <span class="cap"><strong><svg class="i" aria-hidden="true"><use href="#i-presentation"/></svg>Explainers</strong><span>Hard ideas, drawn and spoken step by step.</span><small>Watch: Gamma exposure, explained, 2 min 52 s</small></span>
-    </a>
-    <article class="tile l">
-      <div class="stage" id="motion-stage"><canvas role="img" aria-label="A grid of squares that turn into circles in a wave. The wave follows the pointer."></canvas></div>
-      <div class="cap"><h3><svg class="i" aria-hidden="true"><use href="#i-shapes"/></svg>Motion design</h3><p>Shapes, type and charts that move in time.</p></div>
-    </article>
     <a class="tile clip m" href="media/firefly.mp4" data-play="firefly" data-title="Firefly Night" data-note="15 s, silent">
       <img src="media/t-firefly.jpg" alt="" width="800" height="450" loading="lazy">
       <video data-src="media/p-firefly.mp4" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
-      <span class="go"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg></span>
+      <span class="go"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg><b aria-hidden="true">Watch</b></span>
       <span class="cap"><strong><svg class="i" aria-hidden="true"><use href="#i-moon-star"/></svg>Animated shorts</strong><span>Small stories for all ages.</span><small>Watch: Firefly Night, 15 s, silent</small></span>
     </a>
   </div>
 </section>
 
-<section class="how" id="process">
-  <div class="wrap">
-    <div class="head">
-      <h2>How we make it</h2>
-      <p>One line, from your script to the finished film. Choose a step to see that part work.</p>
+<section class="how" id="process"><div class="wrap">
+  <div class="head"><h2>One machine, from script to film</h2><p>Scroll, and it opens up step by step.</p></div>
+  <div class="story" id="story">
+    <div class="steps">
+      <article class="step" id="step-1"><span class="no">1</span><h3><a href="#step-1">Script and details</a></h3><p>Bring a script, a few notes, photos or a product page. It goes in at the top.</p></article>
+      <article class="step" id="step-2"><span class="no">2</span><h3><a href="#step-2">Characters</a></h3><p>Our own image model shows you faces, outfits and places. You pick the ones that fit.</p></article>
+      <article class="step" id="step-3"><span class="no">3</span><h3><a href="#step-3">Intent map</a></h3><p>The intent engine reads your script and your past projects and maps what you are trying to make. Then it helps you write better prompts and a detailed script.</p></article>
+      <article class="step" id="step-4"><span class="no">4</span><h3><a href="#step-4">Physics and render</a></h3><p>Code builds the shot. Our physics engine works out how things move, and our render engine draws every frame.</p></article>
+      <article class="step" id="step-5"><span class="no">5</span><h3><a href="#step-5">Change anything</a></h3><p>Move the light, the lens or a single finger in the code, as often as you like, until each pixel is right.</p></article>
+      <article class="step" id="step-6"><span class="no">6</span><h3><a href="#step-6">Final film or video model</a></h3><p>Keep the render as your final film. Or send it to the video model, which follows it closely for a more accurate result.</p></article>
+      <article class="step" id="step-7"><span class="no">7</span><h3><a href="#step-7">Voice and lip sync</a></h3><p>Add speech in a cloned voice, in the language you need, with the mouth matched to the words.</p></article>
+      <article class="step" id="step-8"><span class="no">8</span><h3><a href="#step-8">Sharper and smoother</a></h3><p>The upscaler raises the film up to 4K. Frame generation adds new frames for smoother motion.</p></article>
+    </div>
+    <div class="pin">
+      <div class="stage" id="machine"><canvas role="img" aria-label="Detailed line drawing of one machine that changes as you scroll. A script slides in, the lid opens, characters rise on a turntable, a map of points grows round them, the points become a film set with a camera, a desk of controls slides out, film runs to a reel or through the video model, a microphone and sound bars rise, and at the end the lid is a large screen that shows the finished picture."></canvas></div>
+      <nav class="rail" aria-label="Steps"><a href="#step-1" aria-label="Step 1: Script and details"><svg class="i" aria-hidden="true"><use href="#i-file-text"/></svg></a><a href="#step-2" aria-label="Step 2: Characters"><svg class="i" aria-hidden="true"><use href="#i-users-round"/></svg></a><a href="#step-3" aria-label="Step 3: Intent map"><svg class="i" aria-hidden="true"><use href="#i-waypoints"/></svg></a><a href="#step-4" aria-label="Step 4: Physics and render"><svg class="i" aria-hidden="true"><use href="#i-atom"/></svg></a><a href="#step-5" aria-label="Step 5: Change anything"><svg class="i" aria-hidden="true"><use href="#i-sliders-horizontal"/></svg></a><a href="#step-6" aria-label="Step 6: Final film or video model"><svg class="i" aria-hidden="true"><use href="#i-git-fork"/></svg></a><a href="#step-7" aria-label="Step 7: Voice and lip sync"><svg class="i" aria-hidden="true"><use href="#i-mic"/></svg></a><a href="#step-8" aria-label="Step 8: Sharper and smoother"><svg class="i" aria-hidden="true"><use href="#i-scan-line"/></svg></a></nav>
     </div>
   </div>
-  <div class="floor">
-    <div class="stage" id="machine"><canvas role="img" aria-label="Detailed line drawing of a machine with eight stations on one conveyor: a script reader, characters on a turntable, a map of connected points, a physics rig next to a render engine, a control desk, a film reel next to a video model, a speaker with a microphone, and a large screen behind a lens. The chosen station is orange and moves."></canvas></div>
-  </div>
-  <div class="wrap under-floor">
-    <button class="button plain" id="tour" type="button" aria-pressed="true"><svg class="i" aria-hidden="true"><use href="#i-pause"/></svg><span>Pause the tour</span></button>
-    <ol id="stages">
-      <li><button type="button" aria-pressed="false"><span class="no">1<svg class="i" aria-hidden="true"><use href="#i-file-text"/></svg></span><b>Script and details</b><span>Bring a script, a few notes, photos or a product page.</span></button></li>
-      <li><button type="button" aria-pressed="false"><span class="no">2<svg class="i" aria-hidden="true"><use href="#i-users-round"/></svg></span><b>Characters</b><span>Our own image model shows you faces, outfits and places. You pick the ones that fit.</span></button></li>
-      <li><button type="button" aria-pressed="false"><span class="no">3<svg class="i" aria-hidden="true"><use href="#i-waypoints"/></svg></span><b>Intent map</b><span>The intent engine reads your script and your past projects and maps what you are trying to make. Then it helps you write better prompts and a detailed script.</span></button></li>
-      <li><button type="button" aria-pressed="false"><span class="no">4<svg class="i" aria-hidden="true"><use href="#i-atom"/></svg></span><b>Physics and render</b><span>Code builds the shot. Our physics engine works out how things move, and our render engine draws every frame.</span></button></li>
-      <li><button type="button" aria-pressed="false"><span class="no">5<svg class="i" aria-hidden="true"><use href="#i-sliders-horizontal"/></svg></span><b>Change anything</b><span>Move the light, the lens or a single finger in the code, as often as you like, until each pixel is right.</span></button></li>
-      <li><button type="button" aria-pressed="false"><span class="no">6<svg class="i" aria-hidden="true"><use href="#i-git-fork"/></svg></span><b>Final film or video model</b><span>Keep the render as your final film. Or send it to the video model, which follows it closely for a more accurate result.</span></button></li>
-      <li><button type="button" aria-pressed="false"><span class="no">7<svg class="i" aria-hidden="true"><use href="#i-mic"/></svg></span><b>Voice and lip sync</b><span>Add speech in a cloned voice, in the language you need, with the mouth matched to the words.</span></button></li>
-      <li><button type="button" aria-pressed="false"><span class="no">8<svg class="i" aria-hidden="true"><use href="#i-scan-line"/></svg></span><b>Sharper and smoother</b><span>The upscaler raises the film up to 4K. Frame generation adds new frames for smoother motion.</span></button></li>
-    </ol>
-  </div>
-</section>
+</div></section>
 
-<section class="wrap block" id="films">
+<section class="reel" id="films" data-tone="dark"><div class="wrap">
   <h2>Two films, zero video models</h2>
 
   <article class="film lead">
@@ -177,9 +278,9 @@
       <p class="note">1 min 12 s, with sound. Violent ending with some blood.</p>
     </div>
   </article>
-</section>
+</div></section>
 
-<section class="tint" id="retries">
+<section class="hot" id="retries" data-tone="orange">
   <div class="wrap retry">
     <div class="retry-text">
       <h2>Retries cost $0</h2>
@@ -196,27 +297,31 @@
   </div>
 </section>
 
+<!-- "Voice, movement and finish". Replaces section #voice. -->
 <section class="wrap block" id="voice">
   <div class="head">
     <h2>Voice, movement and finish</h2>
     <p>Use these on a film we make, or on footage you already have.</p>
   </div>
   <div class="bento craft">
-    <article class="tile a">
+    <article tabindex="0" class="tile a">
       <div class="stage" id="voice-stage"><canvas role="img" aria-label="Line drawing of a microphone in front of a row of sound bars. The first eight bars, one for each second of the sample, are orange. The long row behind them is the new speech."></canvas></div>
       <div class="cap"><h3><svg class="i" aria-hidden="true"><use href="#i-mic"/></svg>A voice from 8 seconds of speech</h3><p>Send an 8-second sample, with the speaker's permission. Our voice engine clones the voice and reads your whole script in it.</p></div>
     </article>
     <a class="tile clip b" href="media/gamma.mp4" data-play="gamma" data-title="Gamma exposure, explained" data-note="2 min 52 s">
+      <span class="board">
       <img src="media/t-gamma.jpg" alt="" width="800" height="450" loading="lazy">
       <video data-src="media/p-gamma.mp4" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
-      <span class="go"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg></span>
+      </span>
+      <span class="wave" aria-hidden="true"><i style="--h:0.30"></i><i style="--h:0.50"></i><i style="--h:0.80"></i><i style="--h:0.45"></i><i style="--h:0.65"></i><i style="--h:1.00"></i><i style="--h:0.70"></i><i style="--h:0.40"></i><i style="--h:0.55"></i><i style="--h:0.90"></i><i style="--h:0.60"></i><i style="--h:0.35"></i><i style="--h:0.50"></i><i style="--h:0.75"></i><i style="--h:0.95"></i><i style="--h:0.55"></i><i style="--h:0.40"></i><i style="--h:0.70"></i><i style="--h:0.85"></i><i style="--h:0.50"></i><i style="--h:0.30"></i><i style="--h:0.60"></i><i style="--h:0.80"></i><i style="--h:0.45"></i><i style="--h:0.65"></i><i style="--h:0.90"></i><i style="--h:0.50"></i><i style="--h:0.35"></i></span>
+      <span class="go"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg><b aria-hidden="true">Watch</b></span>
       <span class="cap"><strong><svg class="i" aria-hidden="true"><use href="#i-audio-lines"/></svg>Hear a cloned voice</strong><span>An explainer, spoken from start to end in a voice cloned from a set of the speaker's own recordings.</span><small>Watch: Gamma exposure, explained, 2 min 52 s</small></span>
     </a>
-    <article class="tile c">
+    <article tabindex="0" class="tile c">
       <div class="stage" id="dub-stage"><canvas role="img" aria-label="Line drawing of a face on a screen. Below it, one track of speech in the first language and one in the new language. The mouth follows the new track."></canvas></div>
       <div class="cap"><h3><svg class="i" aria-hidden="true"><use href="#i-languages"/></svg>Dubbing with lip sync</h3><p>The same video in another language. The mouth is matched to the new words.</p></div>
     </article>
-    <article class="tile d">
+    <article tabindex="0" class="tile d">
       <div class="stage" id="mocap-stage"><canvas role="img" aria-label="Line drawing of a person moving in front of a phone on a small tripod, while a block character beside them makes the same movement."></canvas></div>
       <div class="cap"><h3><svg class="i" aria-hidden="true"><use href="#i-person-standing"/></svg>Motion capture, no heavy equipment</h3><p>No suit and no studio full of cameras. A person makes the move, and your character makes it too.</p></div>
     </article>
@@ -229,7 +334,7 @@
       </div>
       <div class="cap"><h3><svg class="i" aria-hidden="true"><use href="#i-scan-line"/></svg>Upscaling, up to 4K</h3><p>More detail and cleaner edges for a finished film. Drag to compare. This is an illustration, made from a small copy of our own frame.</p></div>
     </article>
-    <article class="tile f">
+    <article tabindex="0" class="tile f">
       <div class="stage" id="frames-stage"><canvas role="img" aria-label="Line drawing of a bouncing ball, shown as separate frames. New frames in orange fill the space between the real ones."></canvas></div>
       <div class="cap"><h3><svg class="i" aria-hidden="true"><use href="#i-layers"/></svg>Frame generation</h3><p>New frames between the real ones, for a higher frame rate and smoother motion.</p><label class="switch"><input type="checkbox" id="frames" checked><i></i>Add new frames</label></div>
     </article>
@@ -260,6 +365,7 @@
       <ol class="loop" aria-label="What the GTM Agent does, again and again"><li><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><b>Study</b><span>Customers and what bothers them, competitors and their ads</span></li><li><svg class="i" aria-hidden="true"><use href="#i-clapperboard"/></svg><b>Make</b><span>New videos and daily posts</span></li><li><svg class="i" aria-hidden="true"><use href="#i-send"/></svg><b>Run</b><span>Social channels, Meta and Google Ads, search and AI answers</span></li><li><svg class="i" aria-hidden="true"><use href="#i-flask-conical"/></svg><b>Learn</b><span>Weekly tests, with a report on leads and sales</span></li></ol>
     </article>
     <article class="tile c" id="avatars">
+      <div class="stage" id="avatar-stage"><canvas role="img" aria-label="Line drawing of three different performers in front of a screen. Whoever moves, the same face on the screen moves with them."></canvas></div>
       <div class="cap"><h3><svg class="i" aria-hidden="true"><use href="#i-scan-face"/></svg>AI Avatars</h3><p>People change. The face stays. For brands and founders who want one presenter in every video.</p>
       <ul class="ticks"><li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Any performer gives the movement</li><li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>The AI face is licensed to your brand</li><li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Same face, outfit and set every time</li></ul></div>
     </article>
@@ -306,28 +412,30 @@
   </div>
 </section>
 
-<section class="wrap close" id="contact">
+<section class="end" id="contact" data-tone="dark"><div class="wrap close">
   <h2>Bring us a script</h2>
   <div>
     <p>Our goal is a finished video in under 48 hours. Tell us what you want to make, or ask to see the Film Box run live.</p>
     <a class="button big" href="mailto:info@pavii.tech?subject=Spatial%20Studios"><svg class="i" aria-hidden="true"><use href="#i-mail"/></svg>info@pavii.tech</a>
   </div>
-</section>
+</div></section>
 
 </main>
 
-<footer class="wrap foot">
+<footer class="end" data-tone="dark"><div class="wrap foot">
   <p class="giant" aria-hidden="true">Spatial Studios</p>
   <div><p>Spatial Studios, powered by <a href="https://www.pavii.tech">Pavii</a></p>
   <p>Motion capture in the duel: Open Motion Project by ACCAD/The Ohio State University, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, retargeted and modified. Icons: <a href="lib/LUCIDE-LICENSE.txt">Lucide</a>. 3D: <a href="lib/THREE-LICENSE.txt">Three.js</a>.</p></div>
-</footer>
+</div></footer>
 
 <dialog id="player" aria-labelledby="player-title">
   <div class="screen"><video controls playsinline preload="none"></video></div>
   <div class="under"><div><h3 id="player-title"></h3><p></p></div><button class="button plain" type="button"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg>Close</button></div>
 </dialog>
 
-<script src="figures.js"></script>
-<script src="app.js"></script>
+<script src="figures.js?v=my701t7n"></script>
+<script src="nav.js?v=my701t7n"></script>
+<script src="app.js?v=my701t7n"></script>
+<script src="tiles.js?v=my701t7n"></script>
 </body>
 </html>

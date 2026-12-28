@@ -1,14 +1,10 @@
-// Page behaviour: menu, headings, tiles that preview, the player, and the 3D set. Everything reads and works without it.
+// Page behaviour: headings, tiles that preview, the player, and the 3D set. Everything reads and works without it.
+const ver = new URL(document.currentScript.src).search;
 (() => {
   const $ = (q, r = document) => r.querySelector(q), $$ = (q, r = document) => [...r.querySelectorAll(q)];
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches, mouse = matchMedia('(hover: hover)').matches, light = navigator.connection?.saveData;
   const icon = (b, n) => $('use', b).setAttribute('href', '#i-' + n);
   document.documentElement.classList.add('js');
-
-  // ---- menu: a marker slides to the part you are reading ----
-  let was = -1; const nav = $('nav'), mark = $('.mark'), links = $$('nav a'), parts = links.map(a => $(a.hash));
-  const spot = () => { const y = innerHeight * .4; let on = -1; parts.forEach((p, i) => { const r = p.getBoundingClientRect(); if (r.top < y && r.bottom > y) on = i; }); links.forEach((a, i) => i === on ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')); mark.style.opacity = on < 0 ? 0 : 1; if (on >= 0) mark.style.cssText = `opacity:1;width:${links[on].offsetWidth}px;transform:translateX(${links[on].offsetLeft}px)`; $('.top').classList.toggle('moved', scrollY > 12); if (on !== was && on >= 0 && nav.scrollWidth > nav.clientWidth) nav.scrollTo({ left: links[on].offsetLeft - 60, behavior: still ? 'auto' : 'smooth' }); was = on; };
-  let due = false; addEventListener('scroll', () => { if (!due) { due = true; requestAnimationFrame(() => { due = false; spot(); }); } }, { passive: true }); addEventListener('resize', spot); spot();
 
   // ---- headings come up word by word, tiles follow. Only things still below the screen ----
   if (!still && 'IntersectionObserver' in window) {
@@ -29,13 +25,27 @@
   const start = async () => {
     try {
       const t = document.createElement('canvas').getContext('webgl2'); if (!t) return; t.getExtension('WEBGL_lose_context')?.loseContext();
-      const { mount } = await import('./lib/hero3d.js'); scene = mount(set, { reduced: still || !!light, clip, onFail() { scene = null; set.classList.remove('on'); } });
+      const { mount } = await import('./lib/hero3d.js' + ver); scene = mount(set, { reduced: still || !!light, clip, onFail() { scene = null; set.classList.remove('on'); } });
       requestAnimationFrame(() => requestAnimationFrame(() => set.classList.add('on')));
     } catch (e) { console.warn('The 3D set could not start', e); }
   };
   if (document.readyState === 'complete') start(); else addEventListener('load', () => ('requestIdleCallback' in window ? requestIdleCallback(start, { timeout: 1200 }) : setTimeout(start, 200)));
   clips.forEach(b => b.onclick = () => { clip = b.dataset.clip; clips.forEach(o => o.setAttribute('aria-pressed', o === b)); scene?.show(clip); });
   pause.hidden = still; pause.onclick = () => { moving = !moving; scene?.pause(!moving); icon(pause, moving ? 'pause' : 'play'); pause.setAttribute('aria-label', moving ? 'Pause the moving parts' : 'Play the moving parts'); };
+
+  // ---- lights off: the set goes dark and only the screen shines ----
+  const hero = $('#top'), lights = $('#lights');
+  lights.onclick = () => { const dark = lights.getAttribute('aria-pressed') !== 'true'; lights.setAttribute('aria-pressed', dark); $('span', lights).textContent = dark ? 'Lights on' : 'Lights off'; hero.dataset.tone = dark ? 'dark' : 'light'; scene?.night?.(dark); dispatchEvent(new Event('scroll')); };
+
+  // ---- one shot, five layers: the slider gives the chosen layer the most room ----
+  const passes = $('#passes'), slide = $('input', passes), tabs = $$('#pass-names button'), NAMES = tabs.map(b => $('b', b).textContent); let at = 2, run = 0;
+  const share = v => { at = v; const w = NAMES.map((_, i) => .055 + Math.max(0, 1 - Math.abs(i - v)) * .725); let sum = 0; w.slice(0, 4).forEach((x, i) => passes.style.setProperty('--b' + (i + 1), ((sum += x) * 100).toFixed(2) + '%')); passes.style.setProperty('--b0', 0); $('.p0 p', passes).style.opacity = w[0] > .4 ? 1 : 0; $('.p1 pre', passes).style.opacity = w[1] > .4 ? 1 : 0; slide.value = v; const n = Math.round(v); slide.setAttribute('aria-valuetext', NAMES[n]); tabs.forEach((b, i) => i === n ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')); };
+  const glide = (to, ms) => { cancelAnimationFrame(run); if (still) return share(to); const from = at, t0 = performance.now(), go = now => { const q = Math.min(1, (now - t0) / ms), e = q * q * (3 - 2 * q); share(from + (to - from) * e); if (q < 1) run = requestAnimationFrame(go); }; run = requestAnimationFrame(go); };
+  const drag = e => { cancelAnimationFrame(run); const r = passes.getBoundingClientRect(); share(Math.min(4, Math.max(0, ((e.clientX - r.left) / r.width - .06) / .88 * 4))); };
+  slide.addEventListener('input', () => { cancelAnimationFrame(run); share(+slide.value); }); slide.addEventListener('keydown', e => { const k = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[e.key]; if (k) { e.preventDefault(); glide(Math.min(4, Math.max(0, Math.round(at) + k)), 450); } });
+  passes.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' || e.buttons) drag(e); }); tabs.forEach((b, i) => b.onclick = () => glide(i, 700));
+  share(still ? 4 : 0);
+  if (!still && 'IntersectionObserver' in window) new IntersectionObserver((es, o) => es.forEach(e => { if (e.isIntersecting) { o.disconnect(); glide(4, 4200); } }), { threshold: .6 }).observe(passes);
 
   // ---- one sound at a time ----
   const films = $$('.screen video'); films.forEach(v => v.addEventListener('play', () => films.forEach(o => o !== v && o.pause())));
@@ -62,7 +72,8 @@
   // ---- a link to a product makes that tile answer ----
   $$('.pill').forEach(a => { const t = $(a.hash); a.addEventListener('click', () => { t.classList.remove('ping'); void t.offsetWidth; t.classList.add('ping'); }); });
 
-  // ---- the big name at the end widens under the pointer, like a lens ----
-  const giant = $('.giant');
-  if (mouse && !still) { giant.innerHTML = [...giant.textContent].map(c => c === ' ' ? ' ' : `<span>${c}</span>`).join(''); const L = $$('span', giant); let q = false; giant.addEventListener('pointermove', e => { if (q) return; q = true; requestAnimationFrame(() => { q = false; const f = (e.clientX - giant.getBoundingClientRect().left) / giant.clientWidth * L.length; L.forEach((s, i) => { const d = Math.exp(-(((i + .5 - f) / 2) ** 2)); s.style.fontStretch = 72 + 53 * d + '%'; s.style.fontWeight = 420 + 330 * d; }); }); }); giant.addEventListener('pointerleave', () => L.forEach(s => s.style.fontStretch = s.style.fontWeight = '')); }
+  // ---- the two biggest lines widen under the pointer, like a lens ----
+  const lens = (box, spans, thin, wide, w0, w1) => { let q = false; box.addEventListener('pointermove', e => { if (q) return; q = true; requestAnimationFrame(() => { q = false; spans.forEach(s => { const r = s.getBoundingClientRect(), d = Math.exp(-(((r.left + r.width / 2 - e.clientX) / (r.height * .55)) ** 2 + ((r.top + r.height / 2 - e.clientY) / r.height) ** 2)); s.style.fontStretch = thin + (wide - thin) * d + '%'; s.style.fontWeight = w0 + (w1 - w0) * d; }); }); }); box.addEventListener('pointerleave', () => spans.forEach(s => s.style.fontStretch = s.style.fontWeight = '')); };
+  const split = el => { const t = el.textContent; el.innerHTML = `<span class="sr">${t}</span>` + t.split(' ').map(w => `<span class="wd" aria-hidden="true">${[...w].map(c => `<span class="ch">${c}</span>`).join('')}</span>`).join(' '); return $$('.ch', el); };
+  if (mouse && !still) { lens($('.hero h1'), $$('.hero .ln > span').flatMap(split), 100, 125, 500, 760); lens($('.giant'), split($('.giant')), 72, 125, 420, 750); }
 })();
