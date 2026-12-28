@@ -1,4 +1,4 @@
-// Six line figures, drawn on canvas from real 3D parts. No library.
+// Line figures, drawn on canvas from real 3D parts. No library. The film set at the top is Three.js, in src/hero3d.js.
 // World: x and y on the floor, z up. The view turns by `turn` (degrees) and looks down by `tilt`.
 (() => {
   const css = getComputedStyle(document.documentElement);
@@ -75,90 +75,6 @@
     stage.addEventListener('pointermove', e => { const r = stage.getBoundingClientRect(); move(clamp((e.clientX - r.left) / r.width, 0, 1), clamp((e.clientY - r.top) / r.height, 0, 1)); });
     stage.addEventListener('pointerleave', leave);
   };
-
-  // ---- 1. the camera on its track, and the picture it sees ----
-  {
-    const stage = document.getElementById('hero-stage'), V = new View(stage.querySelector('canvas'), 720, 600);
-    const pic = new Image(), film = document.createElement('video'), button = document.getElementById('hero-pause');
-    let ready = false, paused = still.matches, inView = false;
-    pic.src = 'media/loop.jpg';
-    Object.assign(film, { muted: true, loop: true, playsInline: true, preload: 'auto' });
-    const dolly = spring(.3), turn = spring(0);
-    const W = 448, H = 252, SX = 330, LZ = 176, SZ = 196;          // screen size, its place, lens height, screen centre
-
-    const draw = () => {
-      V.look(-52 + turn.x * 9, 24); V.k = .94; V.ox = 268; V.oy = 456; V.start();
-      const cx = mix(-190, -40, dolly.x), g = V.g;
-      const at = (x, y, z) => [cx + x, y, z];
-
-      // the screen, standing on two feet behind everything
-      for (const y of [-W / 2 + 40, W / 2 - 52]) { V.box([SX + 4, y, 0], [8, 12, SZ - H / 2]); V.box([SX - 26, y - 2, 0], [68, 16, 5]); }
-      V.box([SX, -W / 2 - 8, SZ - H / 2 - 8], [12, W + 16, H + 16]);
-      const tl = V.p([SX, -W / 2, SZ + H / 2]), tr = V.p([SX, W / 2, SZ + H / 2]), bl = V.p([SX, -W / 2, SZ - H / 2]);
-      const src = ready ? film : pic, sw = ready ? film.videoWidth : pic.naturalWidth, sh = ready ? film.videoHeight : pic.naturalHeight;
-      if (sw) {
-        const z = 1 + dolly.x * .3, cw = sw / z, ch = sh / z;       // moving in really does make the picture tighter
-        g.save(); g.transform((tr[0] - tl[0]) / W, (tr[1] - tl[1]) / W, (bl[0] - tl[0]) / H, (bl[1] - tl[1]) / H, tl[0], tl[1]);
-        g.drawImage(src, (sw - cw) / 2, (sh - ch) / 2, cw, ch, 0, 0, W, H); g.restore();
-      }
-
-      // track: two rails on sleepers
-      for (let x = -290; x <= 150; x += 40) V.box([x, -50, 0], [12, 100, 4]);
-      for (const y of [-36, 30]) V.box([-300, y, 4], [470, 6, 6]);
-
-      // dolly
-      for (const x of [-52, 40]) V.tube(1, [cx + x, 18], 9, 24, 40, { rings: [.3] });
-      V.box(at(-70, -44, 20), [140, 88, 9]);
-      for (const [x, y] of [[-60, 34], [58, 34]]) V.tube(2, [cx + x, y], 2.4, 29, 31);
-
-      // tripod
-      const hub = at(0, 0, 118);
-      V.rod(hub, at(52, -34, 30), 6); V.rod(hub, at(-54, -18, 30), 6);
-      V.rod(at(-27, -9, 74), at(6, 19, 74), 2.5); V.rod(at(26, -17, 74), at(6, 19, 74), 2.5);
-      V.rod(hub, at(12, 38, 30), 6);
-      V.tube(2, [cx, 0], 15, 112, 124); V.tube(2, [cx, 0], 21, 124, 131);
-      V.rod(at(-14, 14, 132), at(-92, 40, 112), 4);                 // pan handle
-
-      // the field of view, from the lens to the corners of the screen
-      const eye = at(74, 0, LZ), corner = [[-1, 1], [1, 1], [1, -1], [-1, -1]].map(([a, b]) => [SX, a * W / 2, SZ + b * H / 2]);
-      const lens = [[-1, 1], [1, 1], [1, -1], [-1, -1]].map(([a, b]) => at(84, a * 22, LZ + b * 14));
-      for (const i of [0, 3, 1, 2]) V.line([lens[i], corner[i]], { c: ACCENT, w: 1.3 });
-      V.face(corner, null, { c: ACCENT, w: 1.8 });
-
-      // camera: the parts further from us first
-      V.box(at(70, -28, LZ - 19), [16, 56, 38], { dark: true });    // matte box
-      V.box(at(68, -32, LZ + 19), [22, 64, 3]);
-      V.tube(0, [0, LZ], 13, cx + 54, cx + 70);
-      V.tube(0, [0, LZ], 17, cx + 44, cx + 56);
-      V.tube(0, [0, LZ], 14, cx + 30, cx + 45);
-      V.box(at(-46, -18, 131), [84, 36, 6]);                        // plate
-      V.box(at(-44, -17, 137), [78, 34, 66]);                       // body
-      // film magazine: two reels in one housing
-      V.tube(1, [cx + 13, 229], 27, -11, 11, { rings: [.86, .28] });
-      V.tube(1, [cx - 31, 229], 27, -11, 11, { rings: [.86, .28] });
-      for (const x of [13, -31]) for (let k = 0; k < 3; k++) { const a = k * 2.094 + dolly.x * 7; V.line([[cx + x + Math.cos(a) * 9, 11, 229 + Math.sin(a) * 9], [cx + x + Math.cos(a) * 21, 11, 229 + Math.sin(a) * 21]]); }
-      // details on the side we can see
-      V.face([at(-36, 17, 146), at(4, 17, 146), at(4, 17, 192), at(-36, 17, 192)], null, { w: .8 });
-      for (let i = 0; i < 5; i++) V.line([at(-30, 17, 154 + i * 5), at(-10, 17, 154 + i * 5)], { w: .8 });
-      V.tube(1, [cx - 4, 180], 4, 17, 20);
-      V.tube(1, [cx + 20, 158], 10, 17, 24, { lit: true, rings: [.4] });
-      V.tube(0, [28, 188], 7, cx + 6, cx - 42); V.tube(0, [28, 188], 10, cx - 42, cx - 58, { dark: true, rings: [.6] });
-      V.box(at(-14, 17, 184), [8, 6, 8]);
-    };
-
-    const wake = live(stage, dt => {
-      const a = step(dolly, dt), b = step(turn, dt); draw();
-      return a || b || (ready && !film.paused);
-    });
-    const sync = () => { if (paused || !inView) film.pause(); else { if (!film.src) film.src = 'media/loop.mp4'; film.play().catch(() => {}); } button.textContent = paused ? 'Play the clips' : 'Pause the clips'; wake(); };
-    film.addEventListener('loadeddata', () => { ready = true; wake(); });
-    film.addEventListener('playing', wake);
-    pic.onload = wake;
-    button.hidden = false;
-    button.onclick = () => { paused = !paused; sync(); };
-    stage.addEventListener('seen', e => { inView = e.detail; sync(); });
-    pointer(stage, (x, y) => { dolly.t = x; turn.t = (y - .5) * 2; wake(); }, () => { dolly.t = .3; turn.t = 0; wake(); });
-  }
 
   // ---- 2. the shot you can change ----
   {
@@ -374,7 +290,222 @@
     pointer(stage, x => { pose.t = x; wake(); }, () => { pose.t = .72; wake(); });
   }
 
-  // only one film plays at a time
-  const films = [...document.querySelectorAll('.screen video')];
-  films.forEach(v => v.addEventListener('play', () => films.forEach(o => o !== v && o.pause())));
+  // ---- helpers shared by the newer figures ----
+  const ball = (V, q, r, fill, w = 1) => { const g = V.g, [x, y] = V.p(q); g.beginPath(); g.arc(x, y, r * V.k, 0, 7); g.fillStyle = fill; g.fill(); if (w) { g.strokeStyle = INK; g.lineWidth = w * V.lw; g.stroke(); } };
+  // text or a picture on any flat face: o is the origin, a the end of the width, b the end of the height
+  const onto = (V, o, a, b, w, h, paint) => { const g = V.g, O = V.p(o), A = V.p(a), B = V.p(b); g.save(); g.transform((A[0] - O[0]) / w, (A[1] - O[1]) / w, (B[0] - O[0]) / h, (B[1] - O[1]) / h, O[0], O[1]); paint(g); g.restore(); };
+  const picture = src => { const i = new Image(); i.src = src; return i; };
+  const arcPts = (cx, cz, a, b, from, to, n = 24) => Array.from({ length: n + 1 }, (_, k) => { const t = mix(from, to, k / n); return [cx + Math.cos(t) * a, cz + Math.sin(t) * b]; });
+  // a head and shoulders in a 100 x 100 frame. P turns (u, v) into a point in the world
+  const person = (V, P, o = {}) => {
+    const ov = (x, z, a, b, n = 28) => arcPts(x, z, a, b, 0, 2 * Math.PI, n).map(P), ex = o.ex || 0, ey = o.ey || 0;
+    V.face([...arcPts(50, 0, 40, 30, 0, Math.PI), [10, 0]].map(P), o.top || PAPER);
+    if (o.collar) V.line([[40, 29], [50, 14], [60, 29]].map(P), { w: .9 });
+    V.face([[43, 22], [57, 22], [57, 40], [43, 40]].map(P), PAPER); V.face(ov(50, 57, 19, 24), PAPER);
+    V.face([...arcPts(50, 62, 20.5, 22, 0, Math.PI), [33, 68], [52, 73], [67, 66]].map(P), grey(o.hair || 64));
+    for (const s of [-7.5, 7.5]) V.face(ov(50 + s + ex, 58 + ey, 1.7, 2.3, 12), INK);
+    V.line([[50 + ex * .5, 56], [52 + ex, 50], [49 + ex, 49.5]].map(P), { w: .9 });
+    V.face(ov(50 + ex * .7, 43, 5.5, .8 + (o.say || 0) * 4.5, 20), o.say > .12 ? ACCENT : INK);
+  };
+
+  // ---- 7. the whole pipeline as one machine ----
+  {
+    const stage = document.getElementById('machine'), V = new View(stage.querySelector('canvas'), 1240, 560), list = [...document.querySelectorAll('#stages button')], toggle = document.getElementById('tour');
+    const W = [135, 145, 145, 245, 140, 150, 125, 160], C = []; let edge = -622; for (const w of W) { C.push(edge + w / 2); edge += w; }
+    const END = edge, run = spring(C[0]), cam = spring(C[0]), heat = W.map((_, i) => spring(i ? 0 : 1)), pics = [picture('media/t-rabbit.jpg')];
+    let now = 0, hover = -1, touring = !still.matches, inView = false, clock = 0, turn = 0, held = 0, X = 0;
+    const s = q => [q[0] + X, q[1], q[2]];
+    const box = (x, y, z, a, b, c, t) => V.box([X + x, y, z], [a, b, c], t), face = (q, f, o) => V.face(q.map(s), f, o), line = (q, o) => V.line(q.map(s), o), rod = (a, b, w) => V.rod(s(a), s(b), w);
+    const tube = (ax, c, r, a, b, t) => ax === 0 ? V.tube(0, c, r, X + a, X + b, t) : V.tube(ax, [X + c[0], c[1]], r, a, b, t);
+    const ring = (ax, c, r, at, n) => ax === 0 ? V.ring(0, c, r, X + at, n) : V.ring(ax, [X + c[0], c[1]], r, at, n);
+    const L = { w: .8 }, front = (x, z, a, c, y, f, o) => face([[x, y, z], [x + a, y, z], [x + a, y, z + c], [x, y, z + c]], f, o);
+    const screws = (x, z, a, c, y) => { for (const [i, j] of [[3, 3], [a - 3, 3], [3, c - 3], [a - 3, c - 3]]) V.face(ring(1, [x + i, z + j], 1.2, y, 8), INK, { line: false }); };
+    const vents = (x, z, n, a, y, d = 4) => { for (let i = 0; i < n; i++) line([[x, y, z + i * d], [x + a, y, z + i * d]], L); };
+    const wire = (P, size, a, o = {}) => { const q = []; for (const z of [-1, 1]) for (let k = 0; k < 4; k++) { const t = a + k * Math.PI / 2; q.push(P(Math.cos(t) * size, z * size * .72 + Math.sin(t) * size * .34)); } for (let k = 0; k < 4; k++) { const n = (k + 1) % 4; V.line([q[k], q[n]], o); V.line([q[k + 4], q[n + 4]], o); V.line([q[k], q[k + 4]], o); } };
+
+    const parts = [
+      (on, t) => { // script reader
+        box(-48, -64, 0, 96, 82, 44); vents(-38, 10, 5, 34, 18); screws(-48, 0, 96, 44, 18); front(6, 12, 32, 20, 18, grey(250), L); vents(11, 17, 3, 22, 18, 5);
+        const up = 78, S = (u, v) => [-32 + 64 * u, -36 - 14 * v, 48 + up * v];
+        box(-40, -58, 44, 80, 12, 9); face([S(0, 0), S(1, 0), S(1, 1), S(0, 1)], PAPER);
+        const n = on ? (t * 5) % 13 : 9; for (let i = 0; i < Math.min(n, 9); i++) line([S(.14, .92 - i * .095), S(i % 4 === 3 ? .5 : i % 3 ? .86 : .74, .92 - i * .095)], { w: 1.1 });
+        box(40, -40, 44, 7, 28, 22); tube(0, [-26, 55], 7, -40, 40, { lit: on, rings: [.5] }); tube(0, [-14, 51], 4, -40, 40);
+        box(-47, -40, 44, 7, 28, 22); V.face(ring(0, [-26, 55], 5, -47, 16), PAPER); box(-30, -6, 44, 60, 22, 3); for (let i = 0; i < 3; i++) box(-26, -4, 47 + i * 2, 52, 18, 2);
+      },
+      (on, t) => { // characters on a turntable, one lens above
+        box(-9, -82, 0, 18, 12, 128); for (let z = 14; z < 120; z += 12) line([[-9, -70, z], [9, -70, z]], L);
+        tube(2, [0, -24], 45, 0, 7); tube(2, [0, -24], 34, 7, 20); tube(2, [0, -24], 55, 20, 27, { rings: [.92, .3] });
+        const a0 = on ? t * .55 : .4, cards = Array.from({ length: 6 }, (_, k) => a0 + k * Math.PI / 3).map((a, k) => ({ a, k, d: V.near([Math.cos(a) * 38, Math.sin(a) * 38, 0]) })).sort((p, q) => p.d - q.d);
+        cards.forEach(({ a, k }, i) => {
+          const c = [Math.cos(a) * 38, -24 + Math.sin(a) * 38], T = [-Math.sin(a), Math.cos(a)], facing = Math.cos(a) * V.v[0] + Math.sin(a) * V.v[1], w = 15, H = 50;
+          const P = ([u, v]) => { const m = (u / 50 - 1) * w * (V.ca * T[0] - V.sa * T[1] < 0 ? -1 : 1); return s([c[0] + T[0] * m, c[1] + T[1] * m, 27 + v / 100 * H]); };
+          V.face([[0, 0], [100, 0], [100, 100], [0, 100]].map(P), on && i === 5 ? ACCENT : facing > 0 ? PAPER : grey(232)); if (facing > .12) person(V, P, { hair: [64, 170, 96, 210, 40, 130][k], collar: k % 2, top: grey([255, 214, 240, 90, 226, 200][k]) });
+        });
+        box(-7, -70, 116, 14, 56, 10); tube(2, [0, -24], 15, 98, 116, { rings: [.7] }); tube(2, [0, -24], 10, 91, 98, { dark: true }); tube(2, [0, -24], 7, 126, 131); 
+      },
+      (on, t) => { // intent map over drawers of past projects
+        box(-54, -68, 0, 108, 86, 42); for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) { front(-50 + i * 34, 4 + j * 19, 31, 16, 18, grey(j ? 252 : 247), L); line([[-41 + i * 34, 18, 13 + j * 19], [-28 + i * 34, 18, 13 + j * 19]], { w: 1.8 }); }
+        box(-59, -72, 42, 118, 94, 5); for (let i = 1; i < 8; i++) { line([[-59 + i * 14.7, -72, 47], [-59 + i * 14.7, 22, 47]], { w: .5, c: EDGE }); if (i < 6) line([[-59, -72 + i * 15.6, 47], [59, -72 + i * 15.6, 47]], { w: .5, c: EDGE }); }
+        const N = [[-46, 8, 22], [-34, -44, 52], [-12, -10, 34], [2, -56, 66], [16, 6, 26], [24, -30, 58], [44, -52, 40], [46, -6, 74]], E = [[0, 1], [0, 2], [1, 2], [1, 3], [2, 4], [2, 5], [3, 5], [4, 5], [5, 6], [5, 7], [4, 7], [3, 6]], way = [0, 2, 5, 7], up = q => [q[0], q[1], 47 + q[2]];
+        const g = on ? Math.min((t * .9) % 4.4, 3) : 0;
+        for (const q of N.slice().sort((a, b) => V.near(a) - V.near(b))) { rod([q[0], q[1], 47], up(q), 1.6); V.face(ring(2, q, 4, 47, 14), PAPER, L); }
+        for (const [a, b] of E) line([up(N[a]), up(N[b])], { w: 1, c: on ? EDGE : INK });
+        for (let i = 0; i < 3; i++) { const f = clamp(g - i, 0, 1); if (f > 0) { const a = up(N[way[i]]), b = up(N[way[i + 1]]); line([a, a.map((v, k) => mix(v, b[k], f))], { c: ACCENT, w: 2.6 }); } }
+        N.forEach((q, i) => ball(V, s(up(q)), 4.6, on && way.indexOf(i) >= 0 && way.indexOf(i) <= g ? ACCENT : PAPER));
+      },
+      (on, t) => { // physics rig, then the render engine
+        box(28, -68, 0, 88, 84, 136); const spin = on ? t * 5 : .3;
+        for (const z of [35, 91]) { V.face(ring(1, [72, z], 27, 16), grey(236)); V.face(ring(1, [72, z], 23, 16), on ? ACCENT : grey(250), L); for (let k = 0; k < 7; k++) { const a = spin * (z > 50 ? 1 : -1) + k * .898; line([[72 + Math.cos(a) * 6, 16, z + Math.sin(a) * 6], [72 + Math.cos(a + .35) * 15, 16, z + Math.sin(a + .35) * 15], [72 + Math.cos(a + .5) * 22, 16, z + Math.sin(a + .5) * 22]], { w: 1.1 }); } V.face(ring(1, [72, z], 6, 16, 20), PAPER); }
+        screws(28, 0, 88, 136, 16); vents(36, 122, 3, 40, 16, 4); for (let i = 0; i < 9; i++) face([[28, -60, 14 + i * 12], [28, 4, 14 + i * 12], [28, 4, 20 + i * 12], [28, -60, 20 + i * 12]], grey(on && (i + Math.floor(t * 6)) % 4 === 0 ? 120 : 246), L);
+        box(60, -46, 136, 44, 30, 26); tube(0, [-31, 149], 9, 60, 46, { rings: [.7] }); tube(0, [-31, 149], 12, 46, 38, { dark: true, rings: [.6] }); for (const x of [72, 92]) tube(1, [x, 172], 9, -38, -24, { rings: [.3] });
+        // rig
+        const x0 = -116, x1 = 14, y0 = -66, y1 = 16, H = 122, bar = (a, b) => rod(a, b, 4); box(x0 - 4, y0 - 4, 0, x1 - x0 + 8, y1 - y0 + 8, 9);
+        bar([x1, y0, 9], [x1, y0, H]); bar([x0, y0, 9], [x0, y0, H]); bar([x0, y0, H], [x1, y0, H]); bar([x1, y0, H], [x1, y1, H]);
+        const steps = [[-18, 16], [-50, 32], [-82, 48]]; // seen from the left: far step first
+        for (const [x, h] of steps) { box(x, -50, 9, 28, 44, h); line([[x + 4, -50, 9 + h], [x + 4, -6, 9 + h]], L); } box(-108, -50, 9, 22, 44, 64);
+        // the ball: a real bounce from step to step
+        const hop = [[-97, 73], [-68, 57], [-36, 41], [-4, 25]], T = on ? (t * 1.15) % 4 : 1.42, k = Math.min(Math.floor(T), 2), f = clamp(T - k, 0, 1), A = hop[k], B = hop[k + 1], at = u => { const q = u * (hop.length - 1), i = Math.min(Math.floor(q), 2), r = q - i; return [mix(hop[i][0], hop[i + 1][0], r), -28, mix(hop[i][1], hop[i + 1][1], r) + 118 * r * (1 - r) + 7]; };
+        line(Array.from({ length: 55 }, (_, i) => at(i / 54)), { c: on ? ACCENT : EDGE, w: 1.2, dash: [1, 4] });
+        ball(V, s([mix(A[0], B[0], f), -28, mix(A[1], B[1], f) + 118 * f * (1 - f) + 7]), 7, on ? ACCENT : PAPER);
+        const sw = Math.sin(on ? t * 2.6 : .9) * .5, px = -20 + Math.sin(sw) * 46, pz = H - Math.cos(sw) * 46; rod([-20, -4, H], [px, -4, pz], 1.4); ball(V, s([px, -4, pz]), 6, grey(80));
+        bar([x0, y0, H], [x0, y1, H]); bar([x1, y1, 9], [x1, y1, H]); bar([x0, y1, H], [x1, y1, H]); bar([x0, y1, 9], [x0, y1, H]); for (const q of [[x0, y0], [x1, y0], [x0, y1], [x1, y1]]) ball(V, s([...q, H]), 4, PAPER);
+        for (let i = 0; i < 9; i++) line([[x0 + 2, y1, 18 + i * 11], [x0 + (i % 4 ? 6 : 10), y1, 18 + i * 11]], L);
+      },
+      (on, t) => { // the desk where you change the code
+        rod([0, -52, 40], [0, -52, 82], 7); box(-46, -60, 80, 92, 8, 62); front(-42, 84, 84, 54, -52, grey(on ? 38 : 247), L);
+        wire((u, v) => s([12 + u, -52, 111 + v]), 17, on ? t * .8 : .5, { c: on ? ACCENT : INK, w: 1.3 }); for (let i = 0; i < 7; i++) line([[-36, -52, 131 - i * 6.6], [-36 + [16, 22, 12, 20, 9, 18, 14][i], -52, 131 - i * 6.6]], { c: on ? grey(on && i === Math.floor(t * 2) % 7 ? 255 : 150) : INK, w: 1.2 });
+        box(-54, -62, 0, 108, 78, 38); face([[-54, 16, 38], [-54, -40, 64], [-54, -40, 38]], grey(229)); const S = (u, v) => [-54 + 108 * u, 16 - 56 * v, 38 + 26 * v];
+        face([S(0, 0), S(1, 0), S(1, 1), S(0, 1)], PAPER); face([S(.03, .06), S(.97, .06), S(.97, .94), S(.03, .94)], null, L);
+        for (let i = 0; i < 5; i++) { const u = .12 + i * .1, k = .5 + .34 * Math.sin((on ? t * 1.3 : .8) + i * 1.9); line([S(u, .15), S(u, .85)], { w: 1.6 }); face([S(u - .035, k - .07), S(u + .035, k - .07), S(u + .035, k + .07), S(u - .035, k + .07)], on ? ACCENT : grey(226)); }
+        const D = (r, a) => S(.76 + Math.cos(a) * r * .5, .5 + Math.sin(a) * r), dial = on ? Math.sin(t * .9) * 1.2 : .6; for (let i = 0; i < 16; i++) line([D(.32, i * .3927), D(.37, i * .3927)], L); face(Array.from({ length: 30 }, (_, i) => D(.27, i * .2094)), grey(240)); line([D(.05, dial), D(.25, dial)], { w: 2 });
+        front(-46, 8, 42, 22, 16, grey(250), L); vents(-41, 13, 3, 30, 16, 5); front(4, 8, 42, 22, 16, grey(250), L); for (let i = 0; i < 4; i++) V.face(ring(1, [12 + i * 9, 19], 3, 16, 12), PAPER, L); screws(-54, 0, 108, 38, 16);
+      },
+      (on, t) => { // two ways out: your final film, or the video model
+        const film = !on || (t % 5) < 2.5, y = -38, z = 56; for (const x of [34, -44]) { box(x, y - 26, 0, 14, 52, 30); }
+        tube(0, [y, z], 27, 62, 50); tube(0, [y, z], 33, 50, -46, { lit: on && !film }); for (const x of [34, 14, -6, -26]) line(V.ring(0, [y, z], 33, x, 60).filter(q => (q[1] - y) * V.v[1] + (q[2] - z) * V.v[2] > -.5).sort((a, b) => V.p(a)[1] - V.p(b)[1]), { w: .9, c: on && !film ? PAPER : INK });
+        tube(0, [y, z], 27, -46, -56, { rings: [.8] }); tube(0, [y, z], 14, -56, -64, { dark: true, rings: [.6] }); tube(2, [4, y], 9, 88, 104, { rings: [.6] }); tube(2, [-22, y], 5, 88, 97);
+        // reel on its stand
+        box(0, 2, 0, 56, 20, 7); box(24, 6, 7, 8, 6, 34); const a = on && film ? t * 1.8 : .5; tube(1, [28, 46], 26, 8, 17, { lit: on && film }); V.face(ring(1, [28, 46], 5, 17, 18), PAPER); for (let k = 0; k < 5; k++) { const q = a + k * 1.2566; V.face(ring(1, [28 + Math.cos(q) * 15, 46 + Math.sin(q) * 15], 6, 17, 18), PAPER, L); }
+        rod([-34, 10, 0], [-34 + (film ? 9 : -9), 10, 34], 3); ball(V, s([-34 + (film ? 9 : -9), 10, 36]), 4.5, on ? ACCENT : PAPER); box(-44, 4, 0, 20, 14, 6);
+      },
+      (on, t) => { // voice and lip sync
+        const beat = on ? Math.abs(Math.sin(t * 5) * Math.cos(t * 1.7)) : .3; box(-4, -66, 0, 54, 46, 112); front(0, 4, 46, 104, -20, grey(250), L); screws(-4, 0, 54, 112, -20);
+        for (const [z, r] of [[88, 12], [40, 20]]) { V.face(ring(1, [23, z], r, -20), grey(238)); V.face(ring(1, [23, z], r * (.72 + beat * .16), -20), PAPER); V.face(ring(1, [23, z], r * .3, -20, 18), on ? ACCENT : grey(90)); }
+        const P = ([u, v]) => s([-54 + u * .44, -30, 66 + v * .46]); rod([-32, -30, 0], [-32, -30, 66], 4); box(-56, -36, 62, 48, 6, 54); person(V, P, { say: beat, hair: 70 });
+        tube(2, [-30, 4], 15, 0, 5, { rings: [.8] }); rod([-30, 4, 5], [-30, 4, 34], 3); tube(2, [-30, 4], 8.5, 34, 62, { lit: on, rings: [.7] }); for (let q = 44; q < 62; q += 4) line(V.ring(2, [-30, 4], 8.5, q, 40).filter(e => (e[0] + 30) * V.v[0] + (e[1] - 4) * V.v[1] > 0).sort((a, b) => V.p(a)[0] - V.p(b)[0]), L);
+        for (let i = 6; i >= 0; i--) box(-8 + i * 8, 0, 0, 5, 12, 5 + 24 * Math.abs(Math.sin(i * 1.9 + (on ? t * 4 : 1)) * Math.cos(i * .7)), { lit: on });
+      },
+      (on, t) => { // sharper and smoother
+        const img = pics[0]; box(40, -60, 0, 26, 66, 6); for (const y of [-52, -8]) box(46, y, 6, 6, 8, 18); box(44, -76, 22, 7, 96, 66);
+        if (img.naturalWidth) onto(V, s([44, -72, 84]), s([44, 16, 84]), s([44, -72, 26]), 800, 450, g => g.drawImage(img, 0, 0, 800, 450)); face([[44, -72, 26], [44, 16, 26], [44, 16, 84], [44, -72, 84]], null, on ? { c: ACCENT, w: 2.2 } : L);
+        box(12, -44, 0, 12, 34, 5); box(15, -31, 5, 6, 8, 20); tube(0, [-27, 48], 25, 21, 13, { rings: [.86] }); V.face(ring(0, [-27, 48], 19, 13), grey(248)); line([[13, -40, 44], [13, -30, 58]], L);
+        // frames: the real ones, and the new ones between them
+        box(-70, -54, 0, 68, 54, 5); for (let i = 8; i >= 0; i--) { const x = -68 + i * 7.6, made = i % 2, k = made ? on ? clamp(Math.sin(t * 1.4 - i * .35) * 1.6 + .7, 0, 1) : .0 : 1; if (k > .03) box(x, -50, 5, 1.8, 46, 40 * k, { lit: on && made }); }
+        face([[-68, -46, 10], [-68, -8, 10], [-68, -8, 41], [-68, -46, 41]], null, L); V.face(ring(0, [-27, 24], 7, -68, 20), grey(210), L);
+      },
+    ];
+    // what the work looks like at every station: text, face, map, wire, shaded, film, film with voice, finished film
+    const plate = (i, on) => {
+      const w = 25, P = (u, v) => s([(u / 50 - 1) * w, 78 - v * .2, 24 + v * .29]), Q = ([u, v]) => P(u, v), img = pics[0];
+      box(-w - 3, 54, 18, 2 * w + 6, 30, 6); V.face([P(0, 0), P(100, 0), P(100, 100), P(0, 100)], PAPER);
+      if (i === 0) for (let k = 0; k < 5; k++) V.line([P(12, 84 - k * 17), P([84, 70, 88, 56, 76][k], 84 - k * 17)], { w: 1.1 });
+      if (i === 1) person(V, ([u, v]) => P(18 + u * .64, v * 1.0), { hair: 60 });
+      if (i === 2) { const N = [[14, 24], [34, 72], [52, 38], [70, 78], [88, 30]]; for (const [a, b] of [[0, 1], [1, 2], [2, 3], [3, 4], [2, 4], [0, 2]]) V.line([Q(N[a]), Q(N[b])], L); for (const q of N) ball(V, Q(q), 2.4, INK, 0); }
+      if (i === 3 || i === 4) { const hill = [[0, 34], [16, 48], [34, 40], [52, 26], [74, 44], [100, 30]]; V.face([[0, 0], ...hill, [100, 30], [100, 0]].map(Q), i === 4 ? grey(214) : null, L); if (i === 3) for (let k = 1; k < 8; k++) V.line([P(k * 12.5, 0), P(k * 12.5, 30)], { w: .6, c: EDGE }); const e = arcPts(56, 40, 9, 17, 0, 2 * Math.PI).map(Q); V.face(e, i === 4 ? grey(180) : PAPER, L); for (const u of [52, 60]) V.face(arcPts(u, 66, 2.6, 17, 0, 2 * Math.PI, 16).map(Q), i === 4 ? grey(180) : PAPER, L); }
+      if (i > 4 && img.naturalWidth) onto(V, P(0, 100), P(100, 100), P(0, 0), 800, 450, g => g.drawImage(img, 0, 0, 800, 450));
+      if (i === 6) for (let k = 0; k < 14; k++) { const h = 4 + 16 * Math.abs(Math.sin(k * 1.7)); V.line([P(10 + k * 6, 16 - h / 2), P(10 + k * 6, 16 + h / 2)], { c: PAPER, w: 1.8 }); }
+      V.face([P(0, 0), P(100, 0), P(100, 100), P(0, 100)], null, on ? { c: ACCENT, w: 2.2 } : {});
+    };
+    const narrow = () => stage.clientWidth < 700;
+    const draw = () => {
+      const small = narrow(); V.w = small ? 420 : 1240; V.h = small ? 400 : 560; V.look(-22 + turn * 7, 24); V.k = small ? 1.16 : .975;
+      V.ox = 0; V.oy = 0; const m = V.p([small ? cam.x : (END - 622) / 2, 0, small ? 60 : 52]); V.ox = V.w / 2 - m[0]; V.oy = V.h / 2 - m[1] + (small ? 12 : 10); V.start();
+      const lit = hover < 0 ? now : hover, A = -640, Z = END + 18;
+      V.box([A, -96, -16], [Z - A, 200, 16]); V.face([[A + 6, -90, 0], [Z - 6, -90, 0], [Z - 6, 98, 0], [A + 6, 98, 0]], null, { w: .6, c: EDGE });
+      for (const z of [12, 26]) V.tube(0, [-84, z], 4.5, A + 14, Z - 14);
+      for (let i = 7; i >= 0; i--) {
+        X = C[i]; const w = W[i], on = i === lit; if (small && Math.abs(X - cam.x) > 330) continue;
+        box(-w / 2 + 4, -76, .1, w - 8, 98, 1.4); parts[i](on, clock);
+        // belt, its rollers and the moving slats
+        box(-w / 2, 50, 5, w, 40, 12); for (let x = Math.ceil((X - w / 2) / 14) * 14 - ((clock * 16) % 14); x < X + w / 2; x += 14) if (x > X - w / 2) V.line([[x, 50, 17], [x, 90, 17]], { w: .6, c: EDGE });
+        for (let x = -w / 2 + 12; x < w / 2 - 4; x += 22) V.face(ring(1, [x, 11], 3.6, 90, 14), PAPER, L); line([[-w / 2, 90, 17], [w / 2, 90, 17]]);
+        plate(i, on);
+        onto(V, s([-10, 104, -2]), s([10, 104, -2]), s([-10, 104, -14]), 20, 12, g => { g.font = `600 11px ${tok('--face')}`; g.textAlign = 'center'; g.fillStyle = on ? '#b84300' : INK; g.fillText(i + 1, 10, 9.6); });
+      }
+      X = 0; V.box([A, 94, 0], [Z - A, 4, 3]); V.box([run.x - 26, 92, 3], [52, 9, 5], { lit: true });
+    };
+    const wake = live(stage, dt => { const a = step(run, dt), b = step(cam, dt); if (!still.matches && (touring || held > 0)) { clock += dt; held -= dt; } else if (still.matches) clock = 1.9; if (touring) { left -= dt; if (left < 0) go((now + 1) % 8); } draw(); return a || b || (!still.matches && (touring || held > 0)); });
+    let left = 5.5;
+    const go = i => { now = i; left = 5.5; held = 5.5; run.t = cam.t = C[i]; if (!narrow()) { run.k = 1; } list.forEach((b, k) => { b.setAttribute('aria-pressed', k === i); }); if (narrow()) { const b = list[i], r = b.parentElement.parentElement; r.scrollTo({ left: b.parentElement.offsetLeft - r.offsetLeft - 20, behavior: still.matches ? 'auto' : 'smooth' }); } wake(); };
+    const setTour = on => { touring = on; toggle.setAttribute('aria-pressed', on); toggle.querySelector('span').textContent = on ? 'Pause the tour' : 'Play the tour'; toggle.querySelector('use').setAttribute('href', on ? '#i-pause' : '#i-play'); left = 5.5; wake(); };
+    list.forEach((b, i) => { b.onclick = () => { setTour(false); go(i); }; b.onpointerenter = e => { if (e.pointerType === 'mouse') { hover = i; held = 60; wake(); } }; b.onpointerleave = () => { hover = -1; held = 3; wake(); }; });
+    toggle.onclick = () => { setTour(!touring); if (touring) go((now + 1) % 8); };
+    const pick = e => { const r = stage.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * V.w, y = (e.clientY - r.top) / r.height * V.h; let best = 0, d = 1e9; C.forEach((c, i) => { const q = V.p([c, 0, 50]), k = Math.max(0, Math.abs(q[0] - x) - W[i] * .4) + Math.abs(q[1] - y) * .1; if (k < d) { d = k; best = i; } }); return best; };
+    stage.addEventListener('click', e => { setTour(false); go(pick(e)); });
+    stage.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; const r = stage.getBoundingClientRect(); turn = still.matches ? 0 : ((e.clientX - r.left) / r.width - .5) * -1; hover = pick(e); held = 60; wake(); });
+    stage.addEventListener('pointerleave', () => { hover = -1; held = 2; wake(); });
+    pics[0].onload = wake; document.fonts?.ready.then(wake); go(0); setTour(touring);
+  }
+
+  // ---- 8. phone, ring light and product, for UGC-style videos ----
+  {
+    const stage = document.getElementById('ugc-stage'), V = new View(stage.querySelector('canvas'), 460, 300), turn = spring(-34), glow = spring(0);
+    const draw = () => {
+      V.look(turn.x, 18); V.k = 1.26; V.ox = 226; V.oy = 232; V.start(); V.box([-150, -60, -8], [300, 130, 8]);
+      const can = () => { V.tube(2, [84, 14], 22, 0, 4); V.tube(2, [84, 14], 24, 4, 74); V.tube(2, [84, 14], 21, 74, 79, { rings: [.8, .3] }); const band = (z, w) => V.line(V.ring(2, [84, 14], 24, z, 60).filter(q => (q[0] - 84) * V.v[0] + (q[1] - 14) * V.v[1] > 0).sort((a, b) => V.p(a)[0] - V.p(b)[0]), { w }); band(22, .8); band(56, .8); };
+      can(); for (const [a, b] of [[-92, 24], [-24, 28], [-56, -46]]) V.rod([-56, -12, 34], [a, b, 0], 3); V.rod([-56, -12, 20], [-56, -12, 66], 5);
+      const r = (R, y) => V.ring(1, [-56, 118], R, y, 60), g = V.g, sub = (o, i, fill) => { g.beginPath(); for (const q of [o, i.slice().reverse()]) { q.forEach((p, k) => { const [x, y] = V.p(p); k ? g.lineTo(x, y) : g.moveTo(x, y); }); g.closePath(); } g.fillStyle = fill; g.fill('evenodd'); g.strokeStyle = INK; g.lineWidth = V.lw; g.stroke(); };
+      sub(r(56, -18), r(42, -18), grey(226)); sub(r(56, -8), r(42, -8), `rgb(${mix(255, 255, glow.x)},${mix(254, 203, glow.x)},${mix(252, 166, glow.x)})`);
+      V.box([-73, -12, 82], [34, 4, 70], { dark: true }); const P = ([u, v]) => [-71 + u * .3, -8, 86 + v * .62]; V.face([[0, 0], [100, 0], [100, 100], [0, 100]].map(P), grey(250), { w: .8 }); person(V, ([u, v]) => P([u, v * .62]), { say: glow.x * .7, hair: 90 });
+      V.face(V.ring(1, [-56, 146.5], 1.6, -8, 12), ACCENT, { line: false });
+    };
+    const wake = live(stage, dt => { const a = step(turn, dt), b = step(glow, dt); draw(); return a || b; }); pointer(stage, x => { turn.t = mix(-50, -16, x); glow.t = 1; wake(); }, () => { turn.t = -34; glow.t = 0; wake(); });
+  }
+
+  // ---- 9. one face in three sets. The eyes follow the pointer ----
+  {
+    const stage = document.getElementById('face-stage'), V = new View(stage.querySelector('canvas'), 460, 300), ex = spring(0), ey = spring(0), lit = spring(1);
+    const draw = () => {
+      V.look(-30, 18); V.k = 1.18; V.ox = 240; V.oy = 238; V.start(); V.box([-196, -40, -8], [370, 80, 8]);
+      [2, 1, 0].forEach(i => { const x = -186 + i * 120, on = Math.round(lit.x) === i; V.box([x + 30, -20, 0], [40, 30, 5]); V.box([x + 45, -8, 5], [10, 6, 22]); V.box([x, -6, 26], [106, 7, 122], { lit: on }); const P = ([u, v]) => [x + 5 + u * .96, 1, 31 + v * 1.12]; V.face([[0, 0], [100, 0], [100, 100], [0, 100]].map(P), grey([250, 244, 236][i]), { w: .8 });
+        if (i === 0) for (let k = 0; k < 4; k++) V.line([[8, 70 + k * 7], [92, 70 + k * 7]].map(P), { w: .6, c: EDGE }); if (i === 1) V.face([[64, 58], [94, 58], [94, 92], [64, 92]].map(P), PAPER, { w: .7 }); if (i === 2) { V.line([[0, 44], [30, 66], [48, 50], [78, 78], [100, 56]].map(P), { w: .7 }); }
+        person(V, P, { ex: ex.x, ey: ey.x, top: [PAPER, grey(96), grey(212)][i], collar: i !== 1, hair: 60, say: 0 }); });
+    };
+    const wake = live(stage, dt => { const r = [ex, ey, lit].map(q => step(q, dt)).some(Boolean); draw(); return r; }); pointer(stage, (x, y) => { ex.t = (x - .5) * 7; ey.t = (.45 - y) * 5; lit.t = Math.min(2, Math.floor(x * 3)); wake(); }, () => { ex.t = ey.t = 0; lit.t = 1; wake(); });
+  }
+
+  // ---- 10. motion design: squares roll into circles, in time ----
+  {
+    const stage = document.getElementById('motion-stage'), V = new View(stage.querySelector('canvas'), 460, 300), N = 8, M = 5, cell = Array.from({ length: N * M }, () => spring(0)); let px = .3, py = .5, t = 0, over = false;
+    const ease = q => q < .5 ? 4 * q * q * q : 1 - Math.pow(-2 * q + 2, 3) / 2;
+    const draw = () => { V.start(); const g = V.g; g.lineWidth = V.lw * 1.1; cell.forEach((c, i) => { const a = i % N, b = Math.floor(i / N), q = c.x, S = 38; g.save(); g.translate(230 + (a - (N - 1) / 2) * 52, 150 + (b - (M - 1) / 2) * 52); g.rotate(q * Math.PI / 2); const s = S * (1 - .28 * Math.sin(Math.min(q, 1) * Math.PI)); g.beginPath(); g.roundRect(-s / 2, -s / 2, s, s, mix(2, s / 2, clamp(q, 0, 1))); const hot = Math.abs(a - Math.round(px * (N - 1))) + Math.abs(b - Math.round(py * (M - 1))) === 0; g.fillStyle = hot ? ACCENT : q > .5 ? grey(70) : PAPER; g.fill(); g.strokeStyle = INK; g.stroke(); g.restore(); }); };
+    const wake = live(stage, dt => { if (still.matches) { cell.forEach((c, i) => c.x = (i % N) / (N - 1)); draw(); return false; } t += dt; if (!over) { px = .5 + .5 * Math.sin(t * .7); py = .5 + .5 * Math.sin(t * 1.1 + 1); } cell.forEach((c, i) => { const d = Math.hypot(i % N - px * (N - 1), Math.floor(i / N) - py * (M - 1)); c.t = ease(clamp(1.25 - d / 3.6, 0, 1)); c.x += (c.t - c.x) * Math.min(1, dt * 7); }); draw(); return true; });
+    pointer(stage, (x, y) => { over = true; px = x; py = y; wake(); }, () => { over = false; });
+  }
+
+  // ---- 11. new frames between the real ones ----
+  {
+    const stage = document.getElementById('frames-stage'), V = new View(stage.querySelector('canvas'), 460, 260), box = document.getElementById('frames'); let t = 0, amount = spring(1);
+    const at = u => [mix(-150, 150, u), 0, 20 + 110 * Math.abs(Math.cos(u * Math.PI * 1.5)) * (1 - u * .45)];
+    const draw = () => {
+      V.look(-22, 16); V.k = 1.16; V.ox = 230; V.oy = 188; V.start(); V.box([-178, -34, -8], [356, 78, 8]); const n = 28, real = 4, u = (t * .34) % 1, step1 = Math.floor(u * n), shown = box.checked ? step1 : step1 - step1 % real;
+      for (let i = n; i >= 0; i--) { const q = at(i / n), r = i % real === 0; if (!r && amount.x < .02) continue; V.line([[q[0], 40, 0], [q[0], r ? 26 : 33, 0]], { w: 1, a: r ? 1 : amount.x, c: r ? INK : ACCENT }); const [x, y] = V.p(q), g = V.g; g.globalAlpha = r ? 1 : amount.x; g.beginPath(); g.arc(x, y, 14 * V.k, 0, 7); g.fillStyle = PAPER; g.fill(); g.strokeStyle = r ? INK : ACCENT; g.lineWidth = V.lw; g.stroke(); g.globalAlpha = 1; }
+      ball(V, at(shown / n), 14, ACCENT);
+    };
+    const wake = live(stage, dt => { t += dt; step(amount, dt); if (still.matches) t = 1.2; draw(); return !still.matches; }); box.addEventListener('change', () => { amount.t = box.checked ? 1 : 0; wake(); });
+  }
+
+  // ---- 12. a small world you can walk in ----
+  {
+    const stage = document.getElementById('world-stage'), V = new View(stage.querySelector('canvas'), 560, 320), N = 11, S = 30, x = spring(4), y = spring(6), turn = spring(-45), H = (i, j) => 8 + 10 * Math.round(2.2 + 2 * Math.sin(i * .8 + .6) * Math.cos(j * .62) + (i > 7 && j < 4 ? 2.4 : 0)), HH = Array.from({ length: N * N }, (_, k) => Math.max(8, H(k % N, Math.floor(k / N))));
+    const h = (i, j) => HH[clamp(Math.round(j), 0, N - 1) * N + clamp(Math.round(i), 0, N - 1)], z = spring(h(4, 6));
+    const draw = () => { V.look(turn.x, 30); V.k = 1; V.ox = 280; V.oy = 196; V.start(); const mid = (N - 1) / 2, wi = Math.round(x.x), wj = Math.round(y.x), order = Array.from({ length: N * N }, (_, k) => [k % N, Math.floor(k / N)]).sort((a, b) => V.near([...a, 0]) - V.near([...b, 0]));
+      for (const [i, j] of order) { const X = (i - mid) * S - S / 2, Y = (j - mid) * S - S / 2, on = i === wi && j === wj; V.box([X, Y, -6], [S, S, 6 + h(i, j)], {}); if (on) { V.face([[X + 4, Y + 4, h(i, j)], [X + S - 4, Y + 4, h(i, j)], [X + S - 4, Y + S - 4, h(i, j)], [X + 4, Y + S - 4, h(i, j)]], null, { c: ACCENT, w: 1.6 }); }
+        if (!on && (i * 7 + j * 5) % 13 === 0) { const c = [X + S / 2, Y + S / 2]; V.tube(2, c, 2.4, h(i, j), h(i, j) + 10); V.tube(2, c, 9, h(i, j) + 10, h(i, j) + 14); V.tube(2, c, 6, h(i, j) + 14, h(i, j) + 22); }
+        if (on) { const c = [(x.x - mid) * S, (y.x - mid) * S]; V.tube(2, c, 7, z.x, z.x + 22, { lit: true }); ball(V, [...c, z.x + 30], 7.5, PAPER); } } };
+    const wake = live(stage, dt => { const r = [x, y, z, turn].map(q => step(q, dt)).some(Boolean); draw(); return r; });
+    const to = (i, j) => { x.t = clamp(i, 0, N - 1); y.t = clamp(j, 0, N - 1); z.t = h(x.t, y.t); turn.t = -45 + (x.t - 5) * 1.6; wake(); };
+    stage.addEventListener('pointermove', e => { const r = stage.getBoundingClientRect(), a = ((e.clientX - r.left) / r.width * 560 - V.ox) / S, b = ((e.clientY - r.top) / r.height * 320 - V.oy + 24) / S / V.se, c = V.ca, d = V.sa; to(Math.round(a * c + b * d + 5), Math.round(b * c - a * d + 5)); });
+    stage.addEventListener('keydown', e => { const k = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (k) { e.preventDefault(); to(x.t + k[0], y.t + k[1]); } });
+  }
 })();
