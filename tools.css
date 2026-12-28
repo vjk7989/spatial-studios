@@ -1,0 +1,42 @@
+/* The four tool pages and the section on the main page that leads to them */
+.fig { display: grid; gap: 16px; min-width: 0; }
+.picks { display: flex; flex-wrap: wrap; gap: 12px 32px; }
+.pick { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; } .pick b { font-weight: 500; font-size: 15px; color: var(--quiet); margin-right: 8px; }
+.pick button { min-height: 44px; padding: 0 16px; border: 0; border-radius: var(--r); background: transparent; color: var(--ink); font: 500 16px/1 var(--face); cursor: pointer; transition: background-color .2s, color .2s, transform .15s; }
+.pick button:hover { background: rgb(26 22 19 / .07); } .pick button:active { transform: scale(.97); } .pick button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+
+.tools { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: var(--gap); margin-top: 48px; }
+.tool-lead { display: grid; align-content: space-between; gap: 24px; padding: 32px; border-radius: var(--R2); background: var(--tint); }
+.tool-lead .fig .stage { width: min(100%, 700px); margin-inline: auto; }
+.tool-text { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 24px; align-items: center; } .tool-text h3 { font-size: 28px; } .tool-text p { color: var(--quiet); grid-row: 2; } .tool-text .button { grid-row: 1 / 3; grid-column: 2; }
+.tool-text .button:hover .i, .tool:hover .to .i { transform: translateX(3px); }
+.tool-list { display: grid; gap: var(--gap); } .tool-list.row { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 40px; }
+.tool { display: grid; grid-template-rows: auto auto 1fr auto; gap: 8px; padding: 32px; border-radius: var(--R2); background: var(--tint); text-decoration: none; transition: background-color .25s, color .25s; }
+.tool > .i { width: 28px; height: 28px; color: #b84300; margin-bottom: 8px; transition: color .25s; } .tool h3 { font-size: 24px; } .tool p { color: var(--quiet); transition: color .25s; }
+.tool .to { display: inline-flex; align-items: center; gap: 8px; margin-top: 16px; font-weight: 500; } .to .i { width: 18px; height: 18px; transition: transform .25s var(--out); }
+.tool:hover, .tool:focus-visible { background: var(--ink); color: var(--paper); } .tool:is(:hover, :focus-visible) p { color: #cfc8c2; } .tool:is(:hover, :focus-visible) > .i { color: var(--accent); }
+.tool:focus-visible, .tool-lead :focus-visible { border-radius: var(--R2); } .pick button:focus-visible, .tool-lead .button:focus-visible { border-radius: var(--r); }
+.more { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; margin-top: 4px; font-weight: 500; }
+
+.tool-page h1 { font-size: clamp(44px, 5.4vw, 92px); }
+.tool-hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 48px; align-items: center; min-height: min(100svh, 980px); padding-block: 96px 48px; }
+.tool-say p { margin: 24px 0 32px; font-size: 20px; line-height: 1.5; color: var(--quiet); max-width: 30em; }
+.tool-show { padding: 24px 32px 28px; border-radius: var(--R2); background: radial-gradient(90% 80% at 70% 20%, rgb(242 92 5 / .13), transparent 70%), var(--tint); } .tool-show .stage { width: min(100%, 90svh); margin-inline: auto; }
+.hint { margin-top: 16px; font-size: 15px; color: var(--quiet); }
+.tool-how { margin-top: 48px; padding-block: 112px; background: var(--tint); border-radius: var(--R2); } .tool-how h2, .tool-page .block > h2 { max-width: 14em; }
+.tool-page h2 { font-size: clamp(36px, 4.4vw, 72px); }
+.sheets { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 48px; align-items: center; margin-top: 48px; }
+.layers { list-style: none; display: grid; gap: 4px; }
+.layers li { padding: 16px 24px; border-radius: var(--R); cursor: default; transition: background-color .3s; } .layers p { color: var(--quiet); } .layers h3 { transition: color .3s; }
+.layers li.now { background: var(--paper); } .layers li.now h3 { color: #b84300; }
+.uses { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 48px; margin-top: 48px; } .uses .i { width: 32px; height: 32px; color: #b84300; margin-bottom: 16px; } .uses h3 { font-size: 24px; } .uses p { margin-top: 8px; color: var(--quiet); max-width: 26em; }
+.send { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; padding: 56px; border-radius: var(--R2); background: var(--accent); color: var(--ink); }
+.send ul { list-style: none; display: grid; gap: 16px; font-size: 20px; line-height: 1.4; } .send li { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 12px; } .send li .i { width: 24px; height: 24px; margin-top: 2px; } .rule { margin-top: 32px; padding-top: 24px; border-top: 1px solid rgb(26 22 19 / .3); font-weight: 500; }
+@media (min-width: 1700px) { .tool-say p { font-size: 24px; } .layers p, .uses p, .tool p, .tool-text p { font-size: 19px; } .hint, .pick b { font-size: 17px; } }
+@media (max-height: 800px) and (min-width: 961px) { .tool-hero { padding-block: 84px 24px; } .tool-show .stage { width: min(100%, 74svh); } .tool-page h1 { font-size: clamp(44px, 4.8vw, 72px); } .tool-say p { font-size: 18px; margin: 16px 0 24px; } .tool-how { padding-block: 72px; } .layers li { padding-block: 10px; } }
+@media (max-width: 960px) {
+  .tools, .tool-list.row, .tool-hero, .sheets, .uses, .send { grid-template-columns: minmax(0, 1fr); gap: 24px; } .tool-hero { min-height: 0; padding-top: 112px; }
+  .tool-lead, .tool, .tool-show { padding: 24px; border-radius: var(--R); } .send { padding: 32px 24px; border-radius: var(--R); } .tool-how { padding-block: 72px; } .sheets .stage { order: -1; } .layers li { padding: 12px 16px; }
+  .tool-text { grid-template-columns: minmax(0, 1fr); } .tool-text .button { grid-area: auto; justify-self: start; margin-top: 12px; } .tool-say p { font-size: 18px; } .pick b { flex-basis: 100%; } .pick button { padding: 0 14px; }
+}
+@media (prefers-reduced-motion: reduce) { .pick button, .tool, .tool *, .layers li { transition: none; } }

@@ -76,6 +76,27 @@
     stage.addEventListener('pointerleave', leave);
   };
 
+  // ---- helpers shared by several figures ----
+  const ball = (V, q, r, fill, w = 1) => { const g = V.g, [x, y] = V.p(q); g.beginPath(); g.arc(x, y, r * V.k, 0, 7); g.fillStyle = fill; g.fill(); if (w) { g.strokeStyle = INK; g.lineWidth = w * V.lw; g.stroke(); } };
+  // text or a picture on any flat face: o is the origin, a the end of the width, b the end of the height
+  const onto = (V, o, a, b, w, h, paint) => { const g = V.g, O = V.p(o), A = V.p(a), B = V.p(b); g.save(); g.transform((A[0] - O[0]) / w, (A[1] - O[1]) / w, (B[0] - O[0]) / h, (B[1] - O[1]) / h, O[0], O[1]); paint(g); g.restore(); };
+  const picture = src => { const i = new Image(); i.src = src; return i; };
+  const arcPts = (cx, cz, a, b, from, to, n = 24) => Array.from({ length: n + 1 }, (_, k) => { const t = mix(from, to, k / n); return [cx + Math.cos(t) * a, cz + Math.sin(t) * b]; });
+  // a head and shoulders in a 100 x 100 frame. P turns (u, v) into a point in the world
+  const person = (V, P, o = {}) => {
+    const ov = (x, z, a, b, n = 28) => arcPts(x, z, a, b, 0, 2 * Math.PI, n).map(P), ex = o.ex || 0, ey = o.ey || 0;
+    V.face([...arcPts(50, 0, 40, 30, 0, Math.PI), [10, 0]].map(P), o.top || PAPER);
+    if (o.collar) V.line([[40, 29], [50, 14], [60, 29]].map(P), { w: .9 });
+    V.face([[43, 22], [57, 22], [57, 40], [43, 40]].map(P), PAPER); V.face(ov(50, 57, 19, 24), PAPER);
+    V.face([...arcPts(50, 62, 20.5, 22, 0, Math.PI), [33, 68], [52, 73], [67, 66]].map(P), grey(o.hair || 64));
+    for (const s of [-7.5, 7.5]) V.face(ov(50 + s + ex, 58 + ey, 1.7, 2.3, 12), INK);
+    V.line([[50 + ex * .5, 56], [52 + ex, 50], [49 + ex, 49.5]].map(P), { w: .9 });
+    V.face(ov(50 + ex * .7, 43, 5.5, .8 + (o.say || 0) * 4.5, 20), o.say > .12 ? ACCENT : INK);
+  };
+
+  window.kit = { View, spring, step, live, pointer, clamp, mix, grey, ball, onto, person, arcPts, still, INK, PAPER, ACCENT, EDGE }; // for tools.js
+  if (!document.getElementById('shot-stage')) return; // the tool pages only need the kit
+
   // ---- 2. the shot you can change ----
   {
     const stage = document.getElementById('shot-stage'), V = new View(stage.querySelector('canvas'), 680, 560), form = document.getElementById('shot');
@@ -289,24 +310,6 @@
     const wake = live(stage, dt => { const a = step(pose, dt); draw(); return a; });
     pointer(stage, x => { pose.t = x; wake(); }, () => { pose.t = .72; wake(); });
   }
-
-  // ---- helpers shared by the newer figures ----
-  const ball = (V, q, r, fill, w = 1) => { const g = V.g, [x, y] = V.p(q); g.beginPath(); g.arc(x, y, r * V.k, 0, 7); g.fillStyle = fill; g.fill(); if (w) { g.strokeStyle = INK; g.lineWidth = w * V.lw; g.stroke(); } };
-  // text or a picture on any flat face: o is the origin, a the end of the width, b the end of the height
-  const onto = (V, o, a, b, w, h, paint) => { const g = V.g, O = V.p(o), A = V.p(a), B = V.p(b); g.save(); g.transform((A[0] - O[0]) / w, (A[1] - O[1]) / w, (B[0] - O[0]) / h, (B[1] - O[1]) / h, O[0], O[1]); paint(g); g.restore(); };
-  const picture = src => { const i = new Image(); i.src = src; return i; };
-  const arcPts = (cx, cz, a, b, from, to, n = 24) => Array.from({ length: n + 1 }, (_, k) => { const t = mix(from, to, k / n); return [cx + Math.cos(t) * a, cz + Math.sin(t) * b]; });
-  // a head and shoulders in a 100 x 100 frame. P turns (u, v) into a point in the world
-  const person = (V, P, o = {}) => {
-    const ov = (x, z, a, b, n = 28) => arcPts(x, z, a, b, 0, 2 * Math.PI, n).map(P), ex = o.ex || 0, ey = o.ey || 0;
-    V.face([...arcPts(50, 0, 40, 30, 0, Math.PI), [10, 0]].map(P), o.top || PAPER);
-    if (o.collar) V.line([[40, 29], [50, 14], [60, 29]].map(P), { w: .9 });
-    V.face([[43, 22], [57, 22], [57, 40], [43, 40]].map(P), PAPER); V.face(ov(50, 57, 19, 24), PAPER);
-    V.face([...arcPts(50, 62, 20.5, 22, 0, Math.PI), [33, 68], [52, 73], [67, 66]].map(P), grey(o.hair || 64));
-    for (const s of [-7.5, 7.5]) V.face(ov(50 + s + ex, 58 + ey, 1.7, 2.3, 12), INK);
-    V.line([[50 + ex * .5, 56], [52 + ex, 50], [49 + ex, 49.5]].map(P), { w: .9 });
-    V.face(ov(50 + ex * .7, 43, 5.5, .8 + (o.say || 0) * 4.5, 20), o.say > .12 ? ACCENT : INK);
-  };
 
   // ---- 7. the scroll story: one machine that opens and changes shape, stage by stage ----
   // x goes away from us, y to the right, z up. `s` runs from 0 (script) to 7 (finished film) and follows the scroll.
